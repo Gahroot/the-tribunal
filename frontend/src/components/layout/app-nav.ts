@@ -147,6 +147,13 @@ export const workspaceNavItems: AppNavItem[] = [
     sidebar: true,
     commandPalette: true,
   },
+  {
+    title: "Revenue Engine",
+    url: "/revenue-engine",
+    icon: Rocket,
+    sidebar: true,
+    commandPalette: true,
+  },
 ];
 
 /**
@@ -380,6 +387,7 @@ export const breadcrumbLabels: Record<string, string> = {
   "ad-library": "Ad Library",
   "pending-actions": "Approvals",
   opportunities: "Opportunities",
+  "revenue-engine": "Revenue Engine",
   new: "New",
   create: "Create",
   sms: "SMS",

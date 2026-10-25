@@ -10,6 +10,7 @@ import {
   Loader2,
   Send as SendIcon,
   Users,
+  UserSearch,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -32,7 +33,7 @@ import {
   integrationsApi,
   type IntegrationWithMaskedCredentials,
 } from "@/lib/api/integrations";
-import { settingsApi } from "@/lib/api/settings";
+import { settingsApi, type IntegrationStatus } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/query-keys";
 
 type IntegrationType =
@@ -41,7 +42,8 @@ type IntegrationType =
   | "openai"
   | "resend"
   | "lob"
-  | "followupboss";
+  | "followupboss"
+  | "apollo";
 
 function getIntegrationIcon(type: string) {
   switch (type) {
@@ -55,9 +57,32 @@ function getIntegrationIcon(type: string) {
       return SendIcon;
     case "followupboss":
       return Users;
+    case "apollo":
+      return UserSearch;
     default:
       return Webhook;
   }
+}
+
+
+/**
+ * The settings status list is server-defined; until it includes Apollo, show
+ * an Apollo card derived from the configured-integrations list so the
+ * Revenue Engine's per-workspace Apollo key can be connected.
+ */
+function withApollo(
+  rows: IntegrationStatus[],
+  existing: IntegrationWithMaskedCredentials | null,
+): IntegrationStatus[] {
+  if (rows.some((row) => row.integration_type === "apollo")) return rows;
+  const apollo: IntegrationStatus = {
+    integration_type: "apollo",
+    display_name: "Apollo",
+    description: "Prospect search & enrichment (Revenue Engine)",
+    is_connected: existing?.is_active ?? false,
+    credential_source: "workspace",
+  };
+  return [...rows, apollo];
 }
 
 export function IntegrationsSettingsTab() {
@@ -108,7 +133,7 @@ export function IntegrationsSettingsTab() {
             <Loader2 className="size-6 animate-spin text-muted-foreground" />
           </div>
         ) : (
-          integrationsData?.integrations.map((integration) => {
+          withApollo(integrationsData?.integrations ?? [], getExistingIntegration("apollo")).map((integration) => {
             const Icon = getIntegrationIcon(integration.integration_type);
 
             return (

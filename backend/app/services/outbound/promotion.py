@@ -13,8 +13,11 @@ Closes the missing "prospect -> Contact" path. For a qualified/enriched
 * Links ``lead_prospects.contact_id`` + stamps ``promoted_at``.
 * Optionally opens an :class:`Opportunity` in the workspace's default pipeline.
 
-The CRM ``Contact`` model requires a phone number, so a prospect with no phone
-after enrichment is skipped with a clear reason rather than forced.
+By default a prospect with no phone after enrichment is skipped with a clear
+reason. Callers that work email-first (the revenue engine) pass
+``allow_email_only=True``: the contact is then matched/created by
+``email_hash`` and gated on the workspace email suppression list instead of
+the phone opt-out list.
 """
 
 from __future__ import annotations
@@ -28,7 +31,7 @@ import structlog
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.encryption import hash_phone
+from app.core.encryption import hash_phone, hash_value
 from app.models.contact import Contact
 from app.models.lead_prospect import LeadProspect, ProspectStatus
 from app.models.opportunity import Opportunity
@@ -68,6 +71,13 @@ class ProspectPromotionService:
         *,
         create_opportunity: bool = False,
         extra_tags: list[str] | None = None,
+        allow_email_only: bool = False,
+        contact_source: str = "ad_library",
+        default_tags: tuple[str, ...] | None = None,
+        opportunity_source: str = "ad_library",
+        opportunity_name: str | None = None,
+        opportunity_description: str | None = None,
+        opportunity_amount: float | None = None,
     ) -> PromotionResult:
         """Promote one prospect into a Contact. Flushes; does not commit."""
         log = self._logger.bind(prospect_id=str(prospect.id))
@@ -86,13 +96,24 @@ class ProspectPromotionService:
             )
 
         phone = prospect.phone_number
-        if not phone:
+        if not phone and not (allow_email_only and prospect.email):
             return PromotionResult(
                 prospect_id=prospect.id, promoted=False, skipped_reason="no_phone"
             )
 
+        if not phone and prospect.email:
+            from app.services.revenue_engine.suppression import is_email_suppressed
+
+            if await is_email_suppressed(self._db, prospect.workspace_id, prospect.email):
+                prospect.status = ProspectStatus.SUPPRESSED
+                prospect.suppression_reason = "email_suppressed"
+                log.info("promotion_suppressed_email")
+                return PromotionResult(
+                    prospect_id=prospect.id, promoted=False, skipped_reason="email_suppressed"
+                )
+
         # Suppression / opt-out gate.
-        if await self._opt_out.check_opt_out(prospect.workspace_id, phone, self._db):
+        if phone and await self._opt_out.check_opt_out(prospect.workspace_id, phone, self._db):
             prospect.status = ProspectStatus.SUPPRESSED
             prospect.suppression_reason = "global_opt_out"
             log.info("promotion_suppressed_opt_out")
@@ -100,10 +121,11 @@ class ProspectPromotionService:
                 prospect_id=prospect.id, promoted=False, skipped_reason="opt_out"
             )
 
-        contact = await self._find_or_create_contact(prospect, phone)
+        contact = await self._find_or_create_contact(prospect, phone, source=contact_source)
         await self._db.flush()
 
-        tags = list(_DEFAULT_TAGS) + _signal_tags(prospect) + list(extra_tags or [])
+        base_tags = list(_DEFAULT_TAGS if default_tags is None else default_tags)
+        tags = base_tags + _signal_tags(prospect) + list(extra_tags or [])
         await self._tags.add_tags_to_contact(
             workspace_id=prospect.workspace_id,
             contact_id=contact.id,
@@ -112,7 +134,14 @@ class ProspectPromotionService:
 
         opportunity_id: uuid.UUID | None = None
         if create_opportunity:
-            opportunity = await self._open_opportunity(prospect, contact)
+            opportunity = await self._open_opportunity(
+                prospect,
+                contact,
+                source=opportunity_source,
+                name=opportunity_name,
+                description=opportunity_description,
+                amount=opportunity_amount,
+            )
             opportunity_id = opportunity.id if opportunity else None
 
         # Link + stamp the prospect.
@@ -133,14 +162,19 @@ class ProspectPromotionService:
             opportunity_id=opportunity_id,
         )
 
-    async def _find_or_create_contact(self, prospect: LeadProspect, phone: str) -> Contact:
-        """Reuse an existing contact by phone_hash, else create one."""
-        phone_hash = hash_phone(phone)
+    async def _find_or_create_contact(
+        self, prospect: LeadProspect, phone: str | None, *, source: str = "ad_library"
+    ) -> Contact:
+        """Reuse an existing contact by phone_hash (or email_hash), else create one."""
+        if phone:
+            match = Contact.phone_hash == hash_phone(phone)
+        else:
+            match = Contact.email_hash == hash_value(prospect.email or "")
         existing = await self._db.execute(
-            select(Contact).where(
-                Contact.workspace_id == prospect.workspace_id,
-                Contact.phone_hash == phone_hash,
-            )
+            select(Contact)
+            .where(Contact.workspace_id == prospect.workspace_id, match)
+            .order_by(Contact.id.asc())
+            .limit(1)
         )
         contact = existing.scalar_one_or_none()
         business_intel = _build_business_intel(prospect)
@@ -169,7 +203,7 @@ class ProspectPromotionService:
             website_url=prospect.website_url[:500] if prospect.website_url else None,
             linkedin_url=prospect.linkedin_url,
             status="new",
-            source="ad_library",
+            source=source,
             lead_score=prospect.lead_score,
             enrichment_status="enriched" if prospect.last_enriched_at else "pending",
             enriched_at=prospect.last_enriched_at,
@@ -179,7 +213,14 @@ class ProspectPromotionService:
         return contact
 
     async def _open_opportunity(
-        self, prospect: LeadProspect, contact: Contact
+        self,
+        prospect: LeadProspect,
+        contact: Contact,
+        *,
+        source: str = "ad_library",
+        name: str | None = None,
+        description: str | None = None,
+        amount: float | None = None,
     ) -> Opportunity | None:
         """Open an opportunity in the workspace's default pipeline."""
         pipeline_result = await self._db.execute(
@@ -212,10 +253,11 @@ class ProspectPromotionService:
             pipeline_id=pipeline.id,
             stage_id=stage.id if stage else None,
             primary_contact_id=contact.id,
-            name=f"Ad creative testing — {company}"[:255],
-            description=_opportunity_description(prospect)[:2000],
+            name=(name or f"Ad creative testing — {company}")[:255],
+            description=(description or _opportunity_description(prospect))[:2000],
+            amount=amount,
             probability=stage.probability if stage else 0,
-            source="ad_library",
+            source=source,
             status="open",
         )
         self._db.add(opportunity)

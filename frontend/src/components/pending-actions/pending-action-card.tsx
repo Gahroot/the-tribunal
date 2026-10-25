@@ -483,6 +483,10 @@ function getSnoozeOptions(expiresAt: string | null): SnoozeOption[] {
 function getPendingActionPayloadSummary(action: PendingAction): PendingActionPayloadSummary | null {
   const payload = action.action_payload;
 
+  if (action.action_type.startsWith(REVENUE_ENGINE_PREFIX)) {
+    return getRevenueEngineSummary(action.action_type, payload);
+  }
+
   switch (getBaseActionType(action.action_type)) {
     case "send_sms":
       return compactSummary({
@@ -552,6 +556,85 @@ function getPendingActionPayloadSummary(action: PendingAction): PendingActionPay
       });
     }
   }
+}
+
+const REVENUE_ENGINE_PREFIX = "revenue_engine.";
+
+/**
+ * Revenue-engine actions carry email/proposal/optimization payloads; show the
+ * exact content a reviewer is approving rather than the generic fallback.
+ */
+function getRevenueEngineSummary(
+  actionType: string,
+  payload: Record<string, unknown>,
+): PendingActionPayloadSummary | null {
+  const base = getBaseActionType(actionType);
+  const recipient = detailItem("Recipient", getFirstString(payload, ["to", "email"]));
+
+  if (base === "send_email" || base === "send_reply") {
+    const subject = getFirstString(payload, ["subject"]);
+    const body = getFirstString(payload, ["body_text", "body"]);
+    const step = getFirstNumber(payload, ["step_index"]);
+    return compactSummary({
+      items: [
+        recipient,
+        detailItem("Subject", subject),
+        detailItem("Sequence step", typeof step === "number" ? String(step + 1) : undefined),
+      ],
+      messageLabel: base === "send_reply" ? "Reply to send" : "Email to send",
+      message: body,
+    });
+  }
+
+  if (base === "send_proposal") {
+    const proposal = isRecord(payload.proposal) ? payload.proposal : {};
+    const sections = Array.isArray(proposal.sections) ? proposal.sections : [];
+    const sectionText = sections
+      .filter(isRecord)
+      .map((section) =>
+        [getFirstString(section, ["heading"]), getFirstString(section, ["body"])]
+          .filter(Boolean)
+          .join("\n"),
+      )
+      .filter(Boolean)
+      .join("\n\n");
+    return compactSummary({
+      items: [
+        detailItem("Proposal", getFirstString(proposal, ["title"])),
+        detailItem("Price", getFirstString(proposal, ["price"])),
+        detailItem("Terms", getFirstString(proposal, ["terms"])),
+      ],
+      messageLabel: "Proposal",
+      message: [getFirstString(proposal, ["summary"]), sectionText].filter(Boolean).join("\n\n"),
+    });
+  }
+
+  if (base === "apply_optimization") {
+    const change = isRecord(payload.change) ? payload.change : payload;
+    const lines = Object.entries(change)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([key, value]) => `${key}: ${typeof value === "string" ? value : JSON.stringify(value)}`);
+    return compactSummary({
+      items: [
+        detailItem("Optimization", getFirstString(payload, ["title", "kind"])),
+      ],
+      messageLabel: "Change",
+      message: lines.join("\n"),
+    });
+  }
+
+  if (base === "deal_next_step") {
+    return compactSummary({
+      items: [detailItem("Next step", getFirstString(payload, ["action"]))],
+      messageLabel: "Draft",
+      message: getFirstString(payload, ["draft"]),
+    });
+  }
+
+  return compactSummary({
+    items: [recipient, detailItem("Subject", getFirstString(payload, ["subject"]))],
+    message: getFirstString(payload, ["body_text", "text", "body", "message"]),
+  });
 }
 
 function humanizeStatus(status: string | undefined): string | undefined {

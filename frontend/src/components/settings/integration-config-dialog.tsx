@@ -42,7 +42,8 @@ type IntegrationType =
   | "openai"
   | "resend"
   | "lob"
-  | "followupboss";
+  | "followupboss"
+  | "apollo";
 
 interface IntegrationConfig {
   name: string;
@@ -188,6 +189,20 @@ const INTEGRATION_CONFIGS: Record<IntegrationType, IntegrationConfig> = {
         label: "API Key",
         placeholder: "test_...",
         description: "Find in Lob Dashboard > Settings > API Keys",
+        required: true,
+        type: "password",
+      },
+    ],
+  },
+  apollo: {
+    name: "Apollo",
+    description: "Prospect search and enrichment for the Revenue Engine",
+    fields: [
+      {
+        key: "api_key",
+        label: "API Key",
+        placeholder: "Apollo API key",
+        description: "Find this in Apollo under Settings > Integrations > API",
         required: true,
         type: "password",
       },

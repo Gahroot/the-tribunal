@@ -65,6 +65,8 @@ class OutboundDeliveryRequest:
     subject: str | None = None
     html: str | None = None
     text: str | None = None
+    reply_to: str | None = None
+    headers: Mapping[str, str] | None = None
     title: str | None = None
     data: Mapping[str, Any] | None = None
     notification_type: str | None = None
@@ -540,6 +542,10 @@ class OutboundDeliveryService:
             params["html"] = html
         if text:
             params["text"] = text
+        if request.reply_to:
+            params["reply_to"] = request.reply_to
+        if request.headers:
+            params["headers"] = dict(request.headers)
 
         provider = self._email_provider or ResendEmailDeliveryProvider(db, request.workspace_id)
         response = await provider.send_email(params, idempotency_key=idempotency_key)

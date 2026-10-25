@@ -102,6 +102,11 @@ KNOWN_INTEGRATIONS = [
         "display_name": "Follow Up Boss",
         "description": "Lead CRM sync",
     },
+    {
+        "integration_type": "apollo",
+        "display_name": "Apollo.io",
+        "description": "Prospect search & enrichment for the revenue engine",
+    },
 ]
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 import structlog
 from sqlalchemy import select, update
@@ -23,6 +23,7 @@ from app.services.webhooks.pipeline import (
 logger = structlog.get_logger()
 
 RESEND_PROVIDER = "resend"
+RESEND_INBOUND_EVENT = "email.received"
 
 RESEND_EVENT_MAP: dict[str, EmailEventType] = {
     "email.sent": EmailEventType.SENT,
@@ -101,6 +102,14 @@ async def check_resend_idempotency(
     log: Any,
 ) -> WebhookIdempotencyDecision:
     """Check whether a Resend event id has already been persisted."""
+    if event.event_type == RESEND_INBOUND_EVENT:
+        from app.services.revenue_engine.replies import reply_already_recorded
+
+        if await reply_already_recorded(db, event.provider_message_id):
+            log.info("resend_inbound_duplicate_skipped", email_id=event.provider_message_id)
+            return WebhookIdempotencyDecision.duplicate("already_processed")
+        return WebhookIdempotencyDecision.process()
+
     if event.mapped_event_type is None:
         return WebhookIdempotencyDecision.process("unhandled_event_type")
 
@@ -128,13 +137,22 @@ async def dispatch_resend_event(
     log: Any,
 ) -> WebhookDispatchResult:
     """Persist the Resend event and apply domain side effects."""
+    if event.event_type == RESEND_INBOUND_EVENT:
+        return await _dispatch_inbound(db, event, log)
+
     mapped = event.mapped_event_type
     if mapped is None:
         log.debug("resend_unhandled_event", event_type=event.event_type)
         return WebhookDispatchResult.ignored("unhandled_event_type")
 
+    engine_handled = await _suppress_engine_recipient(db, event, mapped, log)
+
     message = await _find_message(db, event.provider_message_id)
     workspace_id = message.conversation.workspace_id if message else None
+
+    if workspace_id is None and engine_handled:
+        await db.commit()
+        return WebhookDispatchResult.processed()
 
     if workspace_id is None:
         log.warning(
@@ -186,6 +204,59 @@ async def dispatch_resend_event(
 
     log.info("resend_event_processed", event_type=event.event_type, mapped=mapped.value)
     return WebhookDispatchResult.processed()
+
+
+async def _dispatch_inbound(
+    db: AsyncSession, event: ResendWebhookEvent, log: Any
+) -> WebhookDispatchResult:
+    """Record an inbound reply for the revenue engine (fast path, no LLM)."""
+    from app.services.revenue_engine.replies import ingest_inbound_email
+
+    result = await ingest_inbound_email(db, event.data, log=log)
+    if result.status == "duplicate":
+        return WebhookDispatchResult.duplicate("already_processed")
+    if result.status == "ignored":
+        return WebhookDispatchResult.ignored(result.reason or "unmatched")
+    await db.commit()
+    log.info("resend_inbound_recorded", event_id=str(result.event_id))
+    return WebhookDispatchResult.processed()
+
+
+def _is_hard_bounce(data: dict[str, Any]) -> bool:
+    bounce = data.get("bounce")
+    if not isinstance(bounce, dict):
+        return True  # Resend only sends email.bounced for permanent failures by default
+    kind = str(bounce.get("type") or "").lower()
+    return kind in ("", "permanent", "hard")
+
+
+async def _suppress_engine_recipient(
+    db: AsyncSession, event: ResendWebhookEvent, mapped: EmailEventType, log: Any
+) -> bool:
+    """Hard bounce / complaint for a revenue-engine recipient -> suppression list."""
+    if mapped is EmailEventType.BOUNCED:
+        if not _is_hard_bounce(event.data):
+            return False
+        reason: Literal["bounce", "complaint"] = "bounce"
+    elif mapped is EmailEventType.COMPLAINED:
+        reason = "complaint"
+    else:
+        return False
+    from app.services.revenue_engine.replies import handle_engine_bounce
+
+    recipients = event.data.get("to")
+    prospect = await handle_engine_bounce(
+        db,
+        provider_message_id=event.provider_message_id,
+        recipients=[str(r) for r in recipients]
+        if isinstance(recipients, list)
+        else ([str(recipients)] if recipients else []),
+        reason=reason,
+    )
+    if prospect is None:
+        return False
+    log.info("revenue_engine_recipient_suppressed", reason=reason, prospect_id=str(prospect.id))
+    return True
 
 
 async def _find_message(db: AsyncSession, provider_message_id: str | None) -> Message | None:

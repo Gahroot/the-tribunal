@@ -46,6 +46,7 @@ from app.api.v1 import (
     prompt_versions,
     prospects,
     realtime,
+    revenue_engine,
     roleplay,
     scorecard,
     scraping,
@@ -58,6 +59,7 @@ from app.api.v1 import (
 from app.api.v1.integrations import followupboss as fub_integration
 from app.api.v1.integrations import openai_oauth as openai_oauth_integration
 from app.api.v1.onboarding import realtor_setup
+from app.api.v1.revenue_engine import public as revenue_engine_public
 from app.blocks import widget_wiring  # noqa: F401  (registers widget block providers on import)
 
 api_router = APIRouter()
@@ -242,6 +244,16 @@ api_router.include_router(
     prospects.router,
     prefix="/workspaces/{workspace_id}/prospects",
     tags=["Prospects"],
+)
+api_router.include_router(
+    revenue_engine.router,
+    prefix="/workspaces/{workspace_id}/revenue-engine",
+    tags=["Revenue Engine"],
+)
+api_router.include_router(
+    revenue_engine_public.router,
+    prefix="/revenue-engine/public",
+    tags=["Revenue Engine Public"],
 )
 # Public invitation endpoints (token-based)
 api_router.include_router(

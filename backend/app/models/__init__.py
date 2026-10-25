@@ -35,6 +35,7 @@ from app.models.failed_job import (
 )
 from app.models.human_nudge import HumanNudge
 from app.models.human_profile import HumanProfile
+from app.models.ideal_customer_profile import IdealCustomerProfile
 from app.models.invitation import WorkspaceInvitation
 from app.models.knowledge_chunk import KnowledgeChunk
 from app.models.knowledge_document import KnowledgeDocument
@@ -96,6 +97,11 @@ from app.models.prospect_signal import (
     ProspectSignalType,
 )
 from app.models.refresh_token import RefreshToken
+from app.models.revenue_engine_event import (
+    EmailSuppression,
+    RevenueEngineEvent,
+    RevenueEventType,
+)
 from app.models.review import (
     Review,
     ReviewSentiment,
@@ -162,6 +168,10 @@ __all__ = [
     "DiscoverySourceType",
     "DiscoveryJobStatus",
     "LeadProspect",
+    "IdealCustomerProfile",
+    "RevenueEngineEvent",
+    "RevenueEventType",
+    "EmailSuppression",
     "LeadEnrichmentResult",
     "ProspectStatus",
     "ProspectIdentityKind",

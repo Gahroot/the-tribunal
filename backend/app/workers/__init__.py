@@ -20,6 +20,7 @@ from app.workers.ad_library_discovery_worker import (
     _registry as ad_library_discovery_registry,
 )
 from app.workers.ad_monitor_worker import _registry as ad_monitor_registry
+from app.workers.apollo_prospecting_worker import _registry as apollo_prospecting_registry
 from app.workers.approval_worker import _registry as approval_registry
 from app.workers.auth_rate_limit_cleanup_worker import (
     _registry as auth_rate_limit_cleanup_registry,
@@ -51,7 +52,12 @@ from app.workers.prospect_enrichment_worker import (
 from app.workers.prospect_promotion_worker import (
     _registry as prospect_promotion_registry,
 )
+from app.workers.prospect_research_worker import _registry as prospect_research_registry
 from app.workers.reminder_worker import _registry as reminder_registry
+from app.workers.revenue_deal_worker import _registry as revenue_deal_registry
+from app.workers.revenue_optimization_worker import _registry as revenue_optimization_registry
+from app.workers.revenue_outreach_worker import _registry as revenue_outreach_registry
+from app.workers.revenue_reply_worker import _registry as revenue_reply_registry
 from app.workers.speed_to_lead_worker import _registry as speed_to_lead_registry
 from app.workers.transcript_analysis_worker import _registry as transcript_analysis_registry
 from app.workers.voice_campaign_worker import _registry as voice_campaign_registry
@@ -333,6 +339,50 @@ WORKER_SPECS: tuple[WorkerSpec, ...] = (
         dependencies=("postgres", "redis", "telnyx_voice", "text_message_provider"),
         enabled=lambda s: s.speed_to_lead_worker_enabled,
         enabled_setting="speed_to_lead_worker_enabled",
+    ),
+    # Apollo revenue engine: always cheap when idle; per-workspace opt-in lives in
+    # workspace.settings["revenue_engine"].enabled (default off).
+    WorkerSpec(
+        name="apollo_prospecting_worker",
+        registry=apollo_prospecting_registry,
+        dependencies=("postgres",),
+        enabled=lambda s: s.apollo_prospecting_worker_enabled,
+        enabled_setting="apollo_prospecting_worker_enabled",
+    ),
+    WorkerSpec(
+        name="prospect_research_worker",
+        registry=prospect_research_registry,
+        dependencies=("postgres",),
+        enabled=lambda s: s.prospect_research_worker_enabled,
+        enabled_setting="prospect_research_worker_enabled",
+    ),
+    WorkerSpec(
+        name="revenue_outreach_worker",
+        registry=revenue_outreach_registry,
+        dependencies=("postgres",),
+        enabled=lambda s: s.revenue_outreach_worker_enabled,
+        enabled_setting="revenue_outreach_worker_enabled",
+    ),
+    WorkerSpec(
+        name="revenue_reply_worker",
+        registry=revenue_reply_registry,
+        dependencies=("postgres",),
+        enabled=lambda s: s.revenue_reply_worker_enabled,
+        enabled_setting="revenue_reply_worker_enabled",
+    ),
+    WorkerSpec(
+        name="revenue_deal_worker",
+        registry=revenue_deal_registry,
+        dependencies=("postgres",),
+        enabled=lambda s: s.revenue_deal_worker_enabled,
+        enabled_setting="revenue_deal_worker_enabled",
+    ),
+    WorkerSpec(
+        name="revenue_optimization_worker",
+        registry=revenue_optimization_registry,
+        dependencies=("postgres",),
+        enabled=lambda s: s.revenue_optimization_worker_enabled,
+        enabled_setting="revenue_optimization_worker_enabled",
     ),
 )
 

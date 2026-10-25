@@ -87,6 +87,7 @@ class EnrichmentProvider(StrEnum):
     EMAIL_LOOKUP = "email_lookup"
     PHONE_LOOKUP = "phone_lookup"
     AD_LIBRARY_CONTACT_TRACE = "ad_library_contact_trace"
+    APOLLO = "apollo"
     MANUAL = "manual"
     OTHER = "other"
 
@@ -167,6 +168,13 @@ class LeadProspect(Base):
         nullable=True,
         index=True,
     )
+    # Ideal customer profile that sourced/matched this prospect (revenue engine).
+    icp_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("ideal_customer_profiles.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
     # Identity facet that drives enrichment routing + dedupe.
     identity_kind: Mapped[ProspectIdentityKind] = mapped_column(
@@ -222,6 +230,11 @@ class LeadProspect(Base):
     dedupe_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
     lead_score: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     qualification_score: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    # ICP fit score (0-100) computed by the revenue engine; lead_score folds in signals.
+    fit_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # AI research brief: needs, buying signals, personalization angles.
+    research: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    researched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Status
     status: Mapped[ProspectStatus] = mapped_column(

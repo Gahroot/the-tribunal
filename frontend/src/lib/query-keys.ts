@@ -333,6 +333,25 @@ export const queryKeys = {
       [...phoneNumbers.all(workspaceId), "inbound-readiness"] as const,
   },
   promptVersions: createResourceQueryKeys("prompt-versions"),
+  revenueEngine: {
+    all: (workspaceId: string) => ["revenue-engine", workspaceId] as const,
+    status: (workspaceId: string) => ["revenue-engine", workspaceId, "status"] as const,
+    settings: (workspaceId: string) => ["revenue-engine", workspaceId, "settings"] as const,
+    metrics: (workspaceId: string, params?: QueryKeyParams | null) =>
+      ["revenue-engine", workspaceId, "metrics", normalizeQueryKeyParams(params) ?? null] as const,
+    icps: (workspaceId: string) => ["revenue-engine", workspaceId, "icps"] as const,
+    icpPresets: (workspaceId: string) => ["revenue-engine", workspaceId, "icp-presets"] as const,
+    prospects: (workspaceId: string, params?: QueryKeyParams | null) =>
+      ["revenue-engine", workspaceId, "prospects", normalizeQueryKeyParams(params) ?? null] as const,
+    prospect: (workspaceId: string, prospectId: string) =>
+      ["revenue-engine", workspaceId, "prospect", prospectId] as const,
+    replies: (workspaceId: string, params?: QueryKeyParams | null) =>
+      ["revenue-engine", workspaceId, "replies", normalizeQueryKeyParams(params) ?? null] as const,
+    deals: (workspaceId: string, params?: QueryKeyParams | null) =>
+      ["revenue-engine", workspaceId, "deals", normalizeQueryKeyParams(params) ?? null] as const,
+    optimizations: (workspaceId: string) =>
+      ["revenue-engine", workspaceId, "optimizations"] as const,
+  },
   reviews: {
     ...reviews,
     summary: (workspaceId: string) => [...reviews.all(workspaceId), "summary"] as const,

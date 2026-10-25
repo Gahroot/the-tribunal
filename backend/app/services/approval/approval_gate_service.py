@@ -289,12 +289,15 @@ class ApprovalGateService:
         outbound_handler: ApprovedActionHandler = OutboundFollowUpCampaignSuggestionHandler()
         deal_coach_handler: ApprovedActionHandler = DealCoachFollowUpActionHandler()
         launch_campaign_handler: ApprovedActionHandler = LaunchCampaignHandler()
+        from app.services.revenue_engine.approvals import revenue_engine_handlers
+
         return (
             book_appointment_handler,
             send_sms_handler,
             outbound_handler,
             deal_coach_handler,
             launch_campaign_handler,
+            *revenue_engine_handlers(),
         )
 
     async def check_and_execute_or_queue(

@@ -185,3 +185,39 @@ describe("PendingActionCard booking results", () => {
     expect(screen.queryByRole("button", { name: /Retry/ })).not.toBeInTheDocument();
   });
 });
+
+describe("PendingActionCard revenue engine actions", () => {
+  it("shows subject and body for revenue_engine.send_email", () => {
+    renderCard({
+      ...baseAction,
+      action_type: "revenue_engine.send_email",
+      action_payload: {
+        to: "pm@fund.example",
+        subject: "Quick question about your fund ops",
+        body_text: "Hi Dana, saw your recent close.",
+        step_index: 0,
+      },
+    });
+    expect(screen.getByText("pm@fund.example")).toBeInTheDocument();
+    expect(screen.getByText("Quick question about your fund ops")).toBeInTheDocument();
+    expect(screen.getByText("Email to send")).toBeInTheDocument();
+    expect(screen.getByText("Hi Dana, saw your recent close.")).toBeInTheDocument();
+  });
+
+  it("shows proposal sections for revenue_engine.send_proposal", () => {
+    renderCard({
+      ...baseAction,
+      action_type: "revenue_engine.send_proposal",
+      action_payload: {
+        opportunity_id: "opp-1",
+        proposal: {
+          title: "Fund ops retainer",
+          summary: "Overview",
+          sections: [{ heading: "Scope", body: "Monthly reporting" }],
+        },
+      },
+    });
+    expect(screen.getByText("Fund ops retainer")).toBeInTheDocument();
+    expect(screen.getByText(/Monthly reporting/)).toBeInTheDocument();
+  });
+});

@@ -5507,6 +5507,46 @@
         "title": "BookableStaffUpdate",
         "type": "object"
       },
+      "BookingConfig": {
+        "properties": {
+          "booking_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Url"
+          },
+          "calcom_event_type_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calcom Event Type Id"
+          },
+          "meeting_length_minutes": {
+            "default": 30,
+            "title": "Meeting Length Minutes",
+            "type": "integer"
+          },
+          "partner_user_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Partner User Ids",
+            "type": "array"
+          }
+        },
+        "title": "BookingConfig",
+        "type": "object"
+      },
       "BulkDeleteRequest": {
         "description": "Request schema for bulk contact deletion.",
         "properties": {
@@ -10702,6 +10742,151 @@
         "title": "DealCoachStats",
         "type": "object"
       },
+      "DealItem": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "company_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name"
+          },
+          "contact_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          },
+          "currency": {
+            "default": "USD",
+            "title": "Currency",
+            "type": "string"
+          },
+          "days_since_activity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Since Activity"
+          },
+          "health": {
+            "title": "Health",
+            "type": "string"
+          },
+          "last_event_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Event At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Action"
+          },
+          "next_action_pending_action_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Action Pending Action Id"
+          },
+          "opportunity_id": {
+            "format": "uuid",
+            "title": "Opportunity Id",
+            "type": "string"
+          },
+          "probability": {
+            "default": 0,
+            "title": "Probability",
+            "type": "integer"
+          },
+          "proposal_status": {
+            "default": "none",
+            "enum": [
+              "none",
+              "drafted",
+              "pending_approval",
+              "sent"
+            ],
+            "title": "Proposal Status",
+            "type": "string"
+          },
+          "stage_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Name"
+          },
+          "stalled": {
+            "default": false,
+            "title": "Stalled",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunity_id",
+          "name",
+          "status",
+          "health"
+        ],
+        "title": "DealItem",
+        "type": "object"
+      },
       "DealSignals": {
         "description": "Deterministic per-deal signals aggregated from existing data.\n\nThese are computed (not invented by the LLM) and are surfaced so the\noperator can see the evidence behind the coaching.",
         "properties": {
@@ -10811,6 +10996,34 @@
           }
         },
         "title": "DealSignals",
+        "type": "object"
+      },
+      "DefaultSequenceResponse": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "steps"
+        ],
+        "title": "DefaultSequenceResponse",
         "type": "object"
       },
       "DeliveryMethod": {
@@ -11816,6 +12029,7 @@
           "email_lookup",
           "phone_lookup",
           "ad_library_contact_trace",
+          "apollo",
           "manual",
           "other"
         ],
@@ -11848,6 +12062,49 @@
           "contact_ids"
         ],
         "title": "EnrollContactsRequest",
+        "type": "object"
+      },
+      "EnrollRequest": {
+        "properties": {
+          "sequence_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sequence Id"
+          }
+        },
+        "title": "EnrollRequest",
+        "type": "object"
+      },
+      "EnrollResponse": {
+        "properties": {
+          "enrollment_id": {
+            "format": "uuid",
+            "title": "Enrollment Id",
+            "type": "string"
+          },
+          "sequence_id": {
+            "format": "uuid",
+            "title": "Sequence Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enrollment_id",
+          "sequence_id",
+          "status"
+        ],
+        "title": "EnrollResponse",
         "type": "object"
       },
       "EscalationRuleMandate": {
@@ -12489,6 +12746,87 @@
         "title": "FollowupSettingsUpdate",
         "type": "object"
       },
+      "FunnelCounts": {
+        "properties": {
+          "bounced": {
+            "default": 0,
+            "title": "Bounced",
+            "type": "integer"
+          },
+          "deals_lost": {
+            "default": 0,
+            "title": "Deals Lost",
+            "type": "integer"
+          },
+          "deals_won": {
+            "default": 0,
+            "title": "Deals Won",
+            "type": "integer"
+          },
+          "emails_sent": {
+            "default": 0,
+            "title": "Emails Sent",
+            "type": "integer"
+          },
+          "enriched": {
+            "default": 0,
+            "title": "Enriched",
+            "type": "integer"
+          },
+          "enrolled": {
+            "default": 0,
+            "title": "Enrolled",
+            "type": "integer"
+          },
+          "meetings_booked": {
+            "default": 0,
+            "title": "Meetings Booked",
+            "type": "integer"
+          },
+          "opportunities": {
+            "default": 0,
+            "title": "Opportunities",
+            "type": "integer"
+          },
+          "positive_replies": {
+            "default": 0,
+            "title": "Positive Replies",
+            "type": "integer"
+          },
+          "proposals_sent": {
+            "default": 0,
+            "title": "Proposals Sent",
+            "type": "integer"
+          },
+          "qualified": {
+            "default": 0,
+            "title": "Qualified",
+            "type": "integer"
+          },
+          "replies": {
+            "default": 0,
+            "title": "Replies",
+            "type": "integer"
+          },
+          "researched": {
+            "default": 0,
+            "title": "Researched",
+            "type": "integer"
+          },
+          "sourced": {
+            "default": 0,
+            "title": "Sourced",
+            "type": "integer"
+          },
+          "unsubscribed": {
+            "default": 0,
+            "title": "Unsubscribed",
+            "type": "integer"
+          }
+        },
+        "title": "FunnelCounts",
+        "type": "object"
+      },
       "FunnelMetrics": {
         "properties": {
           "booked": {
@@ -12596,6 +12934,78 @@
           "estimated_cost_per_shown_usd"
         ],
         "title": "FunnelMetrics",
+        "type": "object"
+      },
+      "FunnelRates": {
+        "properties": {
+          "meeting_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Rate"
+          },
+          "opportunity_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opportunity Rate"
+          },
+          "positive_reply_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Positive Reply Rate"
+          },
+          "reply_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Rate"
+          },
+          "sourced_to_meeting_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourced To Meeting Rate"
+          },
+          "win_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Win Rate"
+          }
+        },
+        "title": "FunnelRates",
         "type": "object"
       },
       "GenerateSuggestionsRequest": {
@@ -13653,6 +14063,341 @@
         "title": "HumanTurnRequest",
         "type": "object"
       },
+      "IcpCreate": {
+        "properties": {
+          "apollo_filters": {
+            "additionalProperties": true,
+            "title": "Apollo Filters",
+            "type": "object"
+          },
+          "daily_prospect_cap": {
+            "default": 25,
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Daily Prospect Cap",
+            "type": "integer"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "min_fit_score": {
+            "default": 50,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Min Fit Score",
+            "type": "integer"
+          },
+          "mission_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mission Id"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "scoring_weights": {
+            "additionalProperties": true,
+            "title": "Scoring Weights",
+            "type": "object"
+          },
+          "value_proposition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Proposition"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "IcpCreate",
+        "type": "object"
+      },
+      "IcpFromPreset": {
+        "properties": {
+          "mission_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mission Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "preset": {
+            "default": "investment_fund_managers",
+            "title": "Preset",
+            "type": "string"
+          },
+          "value_proposition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Proposition"
+          }
+        },
+        "title": "IcpFromPreset",
+        "type": "object"
+      },
+      "IcpMetrics": {
+        "properties": {
+          "cost_cents": {
+            "title": "Cost Cents",
+            "type": "integer"
+          },
+          "deals_won": {
+            "title": "Deals Won",
+            "type": "integer"
+          },
+          "emails_sent": {
+            "title": "Emails Sent",
+            "type": "integer"
+          },
+          "icp_id": {
+            "format": "uuid",
+            "title": "Icp Id",
+            "type": "string"
+          },
+          "meetings_booked": {
+            "title": "Meetings Booked",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "replies": {
+            "title": "Replies",
+            "type": "integer"
+          },
+          "revenue": {
+            "title": "Revenue",
+            "type": "number"
+          },
+          "sourced": {
+            "title": "Sourced",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "icp_id",
+          "name",
+          "sourced",
+          "emails_sent",
+          "replies",
+          "meetings_booked",
+          "deals_won",
+          "revenue",
+          "cost_cents"
+        ],
+        "title": "IcpMetrics",
+        "type": "object"
+      },
+      "IcpPreset": {
+        "properties": {
+          "apollo_filters": {
+            "additionalProperties": true,
+            "title": "Apollo Filters",
+            "type": "object"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "min_fit_score": {
+            "title": "Min Fit Score",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "description",
+          "apollo_filters",
+          "min_fit_score"
+        ],
+        "title": "IcpPreset",
+        "type": "object"
+      },
+      "IcpResponse": {
+        "properties": {
+          "apollo_filters": {
+            "additionalProperties": true,
+            "title": "Apollo Filters",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "daily_prospect_cap": {
+            "default": 25,
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Daily Prospect Cap",
+            "type": "integer"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At"
+          },
+          "min_fit_score": {
+            "default": 50,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Min Fit Score",
+            "type": "integer"
+          },
+          "mission_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mission Id"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "optimization_state": {
+            "additionalProperties": true,
+            "title": "Optimization State",
+            "type": "object"
+          },
+          "scoring_weights": {
+            "additionalProperties": true,
+            "title": "Scoring Weights",
+            "type": "object"
+          },
+          "search_cursor": {
+            "additionalProperties": true,
+            "title": "Search Cursor",
+            "type": "object"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "value_proposition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Proposition"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "id",
+          "workspace_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "IcpResponse",
+        "type": "object"
+      },
       "IcpThresholds": {
         "description": "Workspace-configurable thresholds that define the ICP.\n\nThe ICP is advertisers who spend **consistently** but **do not iterate**\ntheir creatives. Crucially this both requires the \"stale long-runner\"\nsignal *and* **excludes prolific testers** — advertisers already running\nmany distinct creatives / refreshing often (e.g. 20-100 UGC variations)\nare disqualified, because they already test at scale and are not our buyer.",
         "properties": {
@@ -13798,6 +14543,125 @@
           }
         },
         "title": "IcpThresholdsUpdate",
+        "type": "object"
+      },
+      "IcpUpdate": {
+        "properties": {
+          "apollo_filters": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apollo Filters"
+          },
+          "daily_prospect_cap": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Prospect Cap"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "min_fit_score": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Fit Score"
+          },
+          "mission_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mission Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "reset_cursor": {
+            "default": false,
+            "title": "Reset Cursor",
+            "type": "boolean"
+          },
+          "scoring_weights": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scoring Weights"
+          },
+          "value_proposition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Proposition"
+          }
+        },
+        "title": "IcpUpdate",
         "type": "object"
       },
       "ImportLeadsRequest": {
@@ -14498,7 +15362,8 @@
               "resend",
               "followupboss",
               "meta_ad_library",
-              "google_ads_transparency"
+              "google_ads_transparency",
+              "apollo"
             ],
             "title": "Integration Type",
             "type": "string"
@@ -17750,6 +18615,111 @@
           "created_at"
         ],
         "title": "MessageTraceResponse",
+        "type": "object"
+      },
+      "MetricsResponse": {
+        "properties": {
+          "acquisition_cost_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquisition Cost Cents"
+          },
+          "by_icp": {
+            "items": {
+              "$ref": "#/components/schemas/IcpMetrics"
+            },
+            "title": "By Icp",
+            "type": "array"
+          },
+          "by_step": {
+            "items": {
+              "$ref": "#/components/schemas/StepMetrics"
+            },
+            "title": "By Step",
+            "type": "array"
+          },
+          "closed_revenue": {
+            "title": "Closed Revenue",
+            "type": "number"
+          },
+          "cost_per_meeting_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Meeting Cents"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "funnel": {
+            "$ref": "#/components/schemas/FunnelCounts"
+          },
+          "pipeline_value": {
+            "title": "Pipeline Value",
+            "type": "number"
+          },
+          "rates": {
+            "$ref": "#/components/schemas/FunnelRates"
+          },
+          "roi": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roi"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "timeseries": {
+            "items": {
+              "$ref": "#/components/schemas/TimeseriesPoint"
+            },
+            "title": "Timeseries",
+            "type": "array"
+          },
+          "total_cost_cents": {
+            "title": "Total Cost Cents",
+            "type": "integer"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "window_days",
+          "start",
+          "end",
+          "funnel",
+          "rates",
+          "pipeline_value",
+          "closed_revenue",
+          "total_cost_cents",
+          "by_icp",
+          "by_step",
+          "timeseries"
+        ],
+        "title": "MetricsResponse",
         "type": "object"
       },
       "MissedCallTextbackSettingsResponse": {
@@ -21756,6 +22726,93 @@
         "title": "OptInResponse",
         "type": "object"
       },
+      "OptimizationItem": {
+        "properties": {
+          "change": {
+            "additionalProperties": true,
+            "title": "Change",
+            "type": "object"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "icp_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icp Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "icp_weights",
+              "sequence_step",
+              "targeting"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "pending_action_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Action Id"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "pending_approval",
+              "applied",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "rationale",
+          "change",
+          "status"
+        ],
+        "title": "OptimizationItem",
+        "type": "object"
+      },
       "OutboundMissionCreate": {
         "description": "Request to create an outbound mission.",
         "properties": {
@@ -25588,6 +26645,414 @@
         "title": "PromptVersionUpdate",
         "type": "object"
       },
+      "Proposal": {
+        "properties": {
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "terms": {
+            "title": "Terms",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "summary",
+          "sections",
+          "terms"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "ProposalDraftResponse": {
+        "properties": {
+          "pending_action_id": {
+            "format": "uuid",
+            "title": "Pending Action Id",
+            "type": "string"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/Proposal"
+          }
+        },
+        "required": [
+          "pending_action_id",
+          "proposal"
+        ],
+        "title": "ProposalDraftResponse",
+        "type": "object"
+      },
+      "ProposalSection": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          }
+        },
+        "required": [
+          "heading",
+          "body"
+        ],
+        "title": "ProposalSection",
+        "type": "object"
+      },
+      "ProspectAttemptItem": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "pending_action_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Action Id"
+          },
+          "rendered_body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rendered Body"
+          },
+          "rendered_subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rendered Subject"
+          },
+          "scheduled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled At"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "step_index": {
+            "title": "Step Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step_index",
+          "channel",
+          "status"
+        ],
+        "title": "ProspectAttemptItem",
+        "type": "object"
+      },
+      "ProspectDetail": {
+        "properties": {
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/ProspectAttemptItem"
+            },
+            "title": "Attempts",
+            "type": "array"
+          },
+          "company_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Step"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "enrollment_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enrollment Status"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ProspectEventItem"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "fit_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fit Reasons",
+            "type": "array"
+          },
+          "fit_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fit Score"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "icp_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icp Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_contacted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Contacted At"
+          },
+          "lead_score": {
+            "default": 0,
+            "title": "Lead Score",
+            "type": "integer"
+          },
+          "linkedin_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linkedin Url"
+          },
+          "location_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Label"
+          },
+          "research": {
+            "additionalProperties": true,
+            "title": "Research",
+            "type": "object"
+          },
+          "research_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Research Summary"
+          },
+          "researched_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Researched At"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/ProspectSignalItem"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "website_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website Url"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "ProspectDetail",
+        "type": "object"
+      },
+      "ProspectEventItem": {
+        "properties": {
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "step_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Index"
+          }
+        },
+        "required": [
+          "event_type",
+          "occurred_at"
+        ],
+        "title": "ProspectEventItem",
+        "type": "object"
+      },
       "ProspectIdentityKind": {
         "description": "Primary identity facet for a prospect.\n\nUsed to route enrichment + dedupe behaviour. ``MULTI`` means more than one\nidentifier is populated (e.g. phone + email + website).",
         "enum": [
@@ -25599,6 +27064,37 @@
         ],
         "title": "ProspectIdentityKind",
         "type": "string"
+      },
+      "ProspectListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProspectSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "ProspectListResponse",
+        "type": "object"
       },
       "ProspectPersonaCreate": {
         "description": "Create a custom workspace persona.",
@@ -25897,6 +27393,40 @@
         "title": "ProspectPersonaUpdate",
         "type": "object"
       },
+      "ProspectSignalItem": {
+        "properties": {
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "signal_type": {
+            "title": "Signal Type",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "strength": {
+            "title": "Strength",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "signal_type",
+          "strength"
+        ],
+        "title": "ProspectSignalItem",
+        "type": "object"
+      },
       "ProspectSignalResponse": {
         "description": "One normalized buying signal attached to a prospect.",
         "properties": {
@@ -25982,6 +27512,217 @@
         ],
         "title": "ProspectStatus",
         "type": "string"
+      },
+      "ProspectSummary": {
+        "properties": {
+          "company_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Step"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "enrollment_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enrollment Status"
+          },
+          "fit_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fit Score"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "icp_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icp Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_contacted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Contacted At"
+          },
+          "lead_score": {
+            "default": 0,
+            "title": "Lead Score",
+            "type": "integer"
+          },
+          "research_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Research Summary"
+          },
+          "researched_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Researched At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "ProspectSummary",
+        "type": "object"
+      },
+      "ProspectingRunResponse": {
+        "properties": {
+          "already_known": {
+            "title": "Already Known",
+            "type": "integer"
+          },
+          "budget": {
+            "title": "Budget",
+            "type": "integer"
+          },
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "credits_used": {
+            "title": "Credits Used",
+            "type": "integer"
+          },
+          "enriched": {
+            "title": "Enriched",
+            "type": "integer"
+          },
+          "exhausted": {
+            "title": "Exhausted",
+            "type": "boolean"
+          },
+          "icp_id": {
+            "title": "Icp Id",
+            "type": "string"
+          },
+          "merged": {
+            "title": "Merged",
+            "type": "integer"
+          },
+          "searched": {
+            "title": "Searched",
+            "type": "integer"
+          },
+          "skipped_low_fit": {
+            "title": "Skipped Low Fit",
+            "type": "integer"
+          },
+          "suppressed": {
+            "title": "Suppressed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "icp_id",
+          "searched",
+          "already_known",
+          "skipped_low_fit",
+          "enriched",
+          "created",
+          "merged",
+          "suppressed",
+          "credits_used",
+          "exhausted",
+          "budget"
+        ],
+        "title": "ProspectingRunResponse",
+        "type": "object"
       },
       "PublicFeedbackResult": {
         "description": "Result of submitting private feedback.",
@@ -28087,6 +29828,197 @@
         "title": "RejectSuggestionRequest",
         "type": "object"
       },
+      "ReplyItem": {
+        "properties": {
+          "classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification"
+          },
+          "company_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "from_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Email"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "meeting_booked": {
+            "title": "Meeting Booked",
+            "type": "boolean"
+          },
+          "opportunity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opportunity Id"
+          },
+          "pending_action_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Action Id"
+          },
+          "prospect_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prospect Id"
+          },
+          "prospect_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prospect Name"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "suggested_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Action"
+          }
+        },
+        "required": [
+          "id",
+          "prospect_id",
+          "prospect_name",
+          "company_name",
+          "from_email",
+          "subject",
+          "excerpt",
+          "classification",
+          "confidence",
+          "received_at",
+          "suggested_action",
+          "pending_action_id",
+          "opportunity_id",
+          "meeting_booked"
+        ],
+        "title": "ReplyItem",
+        "type": "object"
+      },
+      "ReplyListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReplyItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "ReplyListResponse",
+        "type": "object"
+      },
       "ReputationSummary": {
         "description": "Aggregate reputation metrics for a workspace dashboard.",
         "properties": {
@@ -28313,6 +30245,370 @@
           "won_count"
         ],
         "title": "RevenueAttributionStat",
+        "type": "object"
+      },
+      "RevenueEngineSettings": {
+        "description": "Per-workspace engine configuration (defaults are safe: off + approval).",
+        "properties": {
+          "apollo_credit_cost_cents": {
+            "default": 10,
+            "minimum": 0.0,
+            "title": "Apollo Credit Cost Cents",
+            "type": "integer"
+          },
+          "auto_apply_optimizations": {
+            "default": false,
+            "title": "Auto Apply Optimizations",
+            "type": "boolean"
+          },
+          "booking": {
+            "$ref": "#/components/schemas/BookingConfig"
+          },
+          "company_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name"
+          },
+          "daily_email_cap": {
+            "default": 40,
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Daily Email Cap",
+            "type": "integer"
+          },
+          "daily_enrich_credit_cap": {
+            "default": 50,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Daily Enrich Credit Cap",
+            "type": "integer"
+          },
+          "deals_enabled": {
+            "default": true,
+            "title": "Deals Enabled",
+            "type": "boolean"
+          },
+          "default_sequence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Sequence Id"
+          },
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "high_value_deal_threshold": {
+            "default": 25000,
+            "minimum": 0.0,
+            "title": "High Value Deal Threshold",
+            "type": "number"
+          },
+          "llm_call_cost_cents": {
+            "default": 1,
+            "minimum": 0.0,
+            "title": "Llm Call Cost Cents",
+            "type": "integer"
+          },
+          "optimization_enabled": {
+            "default": true,
+            "title": "Optimization Enabled",
+            "type": "boolean"
+          },
+          "outreach_enabled": {
+            "default": true,
+            "title": "Outreach Enabled",
+            "type": "boolean"
+          },
+          "outreach_mode": {
+            "default": "approval_required",
+            "enum": [
+              "approval_required",
+              "autonomous"
+            ],
+            "title": "Outreach Mode",
+            "type": "string"
+          },
+          "physical_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Physical Address"
+          },
+          "prospecting_enabled": {
+            "default": true,
+            "title": "Prospecting Enabled",
+            "type": "boolean"
+          },
+          "prospecting_interval_minutes": {
+            "default": 60,
+            "maximum": 10080.0,
+            "minimum": 5.0,
+            "title": "Prospecting Interval Minutes",
+            "type": "integer"
+          },
+          "replies_enabled": {
+            "default": true,
+            "title": "Replies Enabled",
+            "type": "boolean"
+          },
+          "research_enabled": {
+            "default": true,
+            "title": "Research Enabled",
+            "type": "boolean"
+          },
+          "sender": {
+            "$ref": "#/components/schemas/SenderIdentity"
+          },
+          "stall_after_days": {
+            "default": 7,
+            "maximum": 180.0,
+            "minimum": 1.0,
+            "title": "Stall After Days",
+            "type": "integer"
+          },
+          "validated": {
+            "default": false,
+            "title": "Validated",
+            "type": "boolean"
+          }
+        },
+        "title": "RevenueEngineSettings",
+        "type": "object"
+      },
+      "RevenueEngineSettingsResponse": {
+        "description": "Effective settings plus derived flags.",
+        "properties": {
+          "apollo_credit_cost_cents": {
+            "default": 10,
+            "minimum": 0.0,
+            "title": "Apollo Credit Cost Cents",
+            "type": "integer"
+          },
+          "auto_apply_optimizations": {
+            "default": false,
+            "title": "Auto Apply Optimizations",
+            "type": "boolean"
+          },
+          "autonomous_active": {
+            "default": false,
+            "title": "Autonomous Active",
+            "type": "boolean"
+          },
+          "booking": {
+            "$ref": "#/components/schemas/BookingConfig"
+          },
+          "company_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name"
+          },
+          "daily_email_cap": {
+            "default": 40,
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Daily Email Cap",
+            "type": "integer"
+          },
+          "daily_enrich_credit_cap": {
+            "default": 50,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Daily Enrich Credit Cap",
+            "type": "integer"
+          },
+          "deals_enabled": {
+            "default": true,
+            "title": "Deals Enabled",
+            "type": "boolean"
+          },
+          "default_sequence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Sequence Id"
+          },
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "high_value_deal_threshold": {
+            "default": 25000,
+            "minimum": 0.0,
+            "title": "High Value Deal Threshold",
+            "type": "number"
+          },
+          "llm_call_cost_cents": {
+            "default": 1,
+            "minimum": 0.0,
+            "title": "Llm Call Cost Cents",
+            "type": "integer"
+          },
+          "optimization_enabled": {
+            "default": true,
+            "title": "Optimization Enabled",
+            "type": "boolean"
+          },
+          "outreach_enabled": {
+            "default": true,
+            "title": "Outreach Enabled",
+            "type": "boolean"
+          },
+          "outreach_mode": {
+            "default": "approval_required",
+            "enum": [
+              "approval_required",
+              "autonomous"
+            ],
+            "title": "Outreach Mode",
+            "type": "string"
+          },
+          "physical_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Physical Address"
+          },
+          "prospecting_enabled": {
+            "default": true,
+            "title": "Prospecting Enabled",
+            "type": "boolean"
+          },
+          "prospecting_interval_minutes": {
+            "default": 60,
+            "maximum": 10080.0,
+            "minimum": 5.0,
+            "title": "Prospecting Interval Minutes",
+            "type": "integer"
+          },
+          "replies_enabled": {
+            "default": true,
+            "title": "Replies Enabled",
+            "type": "boolean"
+          },
+          "research_enabled": {
+            "default": true,
+            "title": "Research Enabled",
+            "type": "boolean"
+          },
+          "sender": {
+            "$ref": "#/components/schemas/SenderIdentity"
+          },
+          "stall_after_days": {
+            "default": 7,
+            "maximum": 180.0,
+            "minimum": 1.0,
+            "title": "Stall After Days",
+            "type": "integer"
+          },
+          "validated": {
+            "default": false,
+            "title": "Validated",
+            "type": "boolean"
+          }
+        },
+        "title": "RevenueEngineSettingsResponse",
+        "type": "object"
+      },
+      "RevenueEngineStatusResponse": {
+        "properties": {
+          "active_icps": {
+            "title": "Active Icps",
+            "type": "integer"
+          },
+          "apollo_connected": {
+            "title": "Apollo Connected",
+            "type": "boolean"
+          },
+          "autonomous_active": {
+            "title": "Autonomous Active",
+            "type": "boolean"
+          },
+          "calcom_connected": {
+            "title": "Calcom Connected",
+            "type": "boolean"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "pending_approvals": {
+            "title": "Pending Approvals",
+            "type": "integer"
+          },
+          "prospects_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Prospects By Status",
+            "type": "object"
+          },
+          "resend_connected": {
+            "title": "Resend Connected",
+            "type": "boolean"
+          },
+          "setup_gaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Setup Gaps",
+            "type": "array"
+          },
+          "workers": {
+            "items": {
+              "$ref": "#/components/schemas/StageWorkerStatus"
+            },
+            "title": "Workers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "enabled",
+          "autonomous_active",
+          "apollo_connected",
+          "resend_connected",
+          "calcom_connected",
+          "active_icps",
+          "pending_approvals",
+          "prospects_by_status",
+          "workers",
+          "setup_gaps"
+        ],
+        "title": "RevenueEngineStatusResponse",
         "type": "object"
       },
       "RevenueStats": {
@@ -29558,6 +31854,45 @@
         "title": "SendMessageToContactRequest",
         "type": "object"
       },
+      "SenderIdentity": {
+        "properties": {
+          "from_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Email"
+          },
+          "from_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Name"
+          },
+          "reply_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply To"
+          }
+        },
+        "title": "SenderIdentity",
+        "type": "object"
+      },
       "SequenceEnrollmentStatus": {
         "description": "Per-prospect sequence enrollment status.",
         "enum": [
@@ -30099,6 +32434,92 @@
           "fastest_response_seconds"
         ],
         "title": "SpeedToLeadStats",
+        "type": "object"
+      },
+      "StageWorkerStatus": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "running": {
+            "title": "Running",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "enabled",
+          "running"
+        ],
+        "title": "StageWorkerStatus",
+        "type": "object"
+      },
+      "StepMetrics": {
+        "properties": {
+          "replies": {
+            "title": "Replies",
+            "type": "integer"
+          },
+          "reply_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Rate"
+          },
+          "sent": {
+            "title": "Sent",
+            "type": "integer"
+          },
+          "sequence_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sequence Id"
+          },
+          "step_index": {
+            "title": "Step Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step_index",
+          "sent",
+          "replies"
+        ],
+        "title": "StepMetrics",
+        "type": "object"
+      },
+      "SuppressRequest": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "SuppressRequest",
         "type": "object"
       },
       "TagCreate": {
@@ -30747,6 +33168,40 @@
           "original_type"
         ],
         "title": "TimelineItem",
+        "type": "object"
+      },
+      "TimeseriesPoint": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "emails_sent": {
+            "title": "Emails Sent",
+            "type": "integer"
+          },
+          "meetings_booked": {
+            "title": "Meetings Booked",
+            "type": "integer"
+          },
+          "replies": {
+            "title": "Replies",
+            "type": "integer"
+          },
+          "sourced": {
+            "title": "Sourced",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "sourced",
+          "emails_sent",
+          "replies",
+          "meetings_booked"
+        ],
+        "title": "TimeseriesPoint",
         "type": "object"
       },
       "TodayOverview": {
@@ -35392,6 +37847,92 @@
         "summary": "Verify Fub",
         "tags": [
           "Follow Up Boss"
+        ]
+      }
+    },
+    "/api/v1/revenue-engine/public/unsubscribe": {
+      "get": {
+        "description": "Confirmation page with a one-click button.",
+        "operationId": "unsubscribe_page_api_v1_revenue_engine_public_unsubscribe_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unsubscribe Page",
+        "tags": [
+          "Revenue Engine Public"
+        ]
+      },
+      "post": {
+        "description": "One-click unsubscribe: suppress, stop sequences, record the event.",
+        "operationId": "unsubscribe_api_v1_revenue_engine_public_unsubscribe_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unsubscribe",
+        "tags": [
+          "Revenue Engine Public"
         ]
       }
     },
@@ -56910,6 +59451,1498 @@
         "summary": "Get Realtor Stats",
         "tags": [
           "Realtor Onboarding"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/deals": {
+      "get": {
+        "description": "Engine-sourced deals with health, stall state, next action and proposal status.",
+        "operationId": "list_deals_api_v1_workspaces__workspace_id__revenue_engine_deals_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stalled_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Stalled Only",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DealItem"
+                  },
+                  "title": "Response List Deals Api V1 Workspaces  Workspace Id  Revenue Engine Deals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Deals",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/deals/{opportunity_id}/next-action": {
+      "post": {
+        "description": "Recompute and park the recommended next step for one deal.",
+        "operationId": "next_action_api_v1_workspaces__workspace_id__revenue_engine_deals__opportunity_id__next_action_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "opportunity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Opportunity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Next Action",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/deals/{opportunity_id}/proposal": {
+      "post": {
+        "description": "Draft a proposal and park it for approval (never sent without a human).",
+        "operationId": "create_proposal_api_v1_workspaces__workspace_id__revenue_engine_deals__opportunity_id__proposal_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "opportunity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Opportunity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalDraftResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Create Proposal",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/icp-presets": {
+      "get": {
+        "operationId": "list_presets_api_v1_workspaces__workspace_id__revenue_engine_icp_presets_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IcpPreset"
+                  },
+                  "title": "Response List Presets Api V1 Workspaces  Workspace Id  Revenue Engine Icp Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Presets",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/icps": {
+      "get": {
+        "operationId": "list_icps_api_v1_workspaces__workspace_id__revenue_engine_icps_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IcpResponse"
+                  },
+                  "title": "Response List Icps Api V1 Workspaces  Workspace Id  Revenue Engine Icps Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Icps",
+        "tags": [
+          "Revenue Engine"
+        ]
+      },
+      "post": {
+        "operationId": "create_icp_api_v1_workspaces__workspace_id__revenue_engine_icps_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IcpCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IcpResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Create Icp",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/icps/from-preset": {
+      "post": {
+        "operationId": "create_icp_from_preset_api_v1_workspaces__workspace_id__revenue_engine_icps_from_preset_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IcpFromPreset"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IcpResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Create Icp From Preset",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/icps/{icp_id}": {
+      "delete": {
+        "operationId": "delete_icp_api_v1_workspaces__workspace_id__revenue_engine_icps__icp_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "icp_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Icp Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Delete Icp",
+        "tags": [
+          "Revenue Engine"
+        ]
+      },
+      "patch": {
+        "operationId": "update_icp_api_v1_workspaces__workspace_id__revenue_engine_icps__icp_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "icp_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Icp Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IcpUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IcpResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Icp",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/icps/{icp_id}/run": {
+      "post": {
+        "description": "Run one prospecting pass now (respects daily caps and credit budget).",
+        "operationId": "run_icp_now_api_v1_workspaces__workspace_id__revenue_engine_icps__icp_id__run_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "icp_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Icp Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProspectingRunResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Run Icp Now",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/metrics": {
+      "get": {
+        "description": "Funnel, conversion rates, pipeline/revenue, cost and ROI from the event ledger.",
+        "operationId": "get_metrics_api_v1_workspaces__workspace_id__revenue_engine_metrics_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "icp_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Icp Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Metrics",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/optimizations": {
+      "get": {
+        "operationId": "get_optimizations_api_v1_workspaces__workspace_id__revenue_engine_optimizations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OptimizationItem"
+                  },
+                  "title": "Response Get Optimizations Api V1 Workspaces  Workspace Id  Revenue Engine Optimizations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Optimizations",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/optimizations/run": {
+      "post": {
+        "description": "Run the optimizer now; returns all optimizations (new ones included).",
+        "operationId": "run_optimizations_api_v1_workspaces__workspace_id__revenue_engine_optimizations_run_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OptimizationItem"
+                  },
+                  "title": "Response Run Optimizations Api V1 Workspaces  Workspace Id  Revenue Engine Optimizations Run Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Run Optimizations",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/prospects": {
+      "get": {
+        "description": "Engine prospects (those attached to an ICP).",
+        "operationId": "list_prospects_api_v1_workspaces__workspace_id__revenue_engine_prospects_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ProspectStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "icp_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Icp Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_fit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 100,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Fit"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProspectListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Prospects",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/prospects/{prospect_id}": {
+      "get": {
+        "operationId": "get_prospect_api_v1_workspaces__workspace_id__revenue_engine_prospects__prospect_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProspectDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Prospect",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/prospects/{prospect_id}/enroll": {
+      "post": {
+        "operationId": "enroll_api_v1_workspaces__workspace_id__revenue_engine_prospects__prospect_id__enroll_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Enroll",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/prospects/{prospect_id}/research": {
+      "post": {
+        "description": "Re-run signals + research brief now.",
+        "operationId": "rerun_research_api_v1_workspaces__workspace_id__revenue_engine_prospects__prospect_id__research_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProspectDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Rerun Research",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/prospects/{prospect_id}/suppress": {
+      "post": {
+        "operationId": "suppress_api_v1_workspaces__workspace_id__revenue_engine_prospects__prospect_id__suppress_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuppressRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Suppress",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/replies": {
+      "get": {
+        "operationId": "list_replies_api_v1_workspaces__workspace_id__revenue_engine_replies_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "classification",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Classification"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplyListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Replies",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/replies/{event_id}/reprocess": {
+      "post": {
+        "operationId": "reprocess_reply_api_v1_workspaces__workspace_id__revenue_engine_replies__event_id__reprocess_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplyItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Reprocess Reply",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/sequences/default": {
+      "post": {
+        "operationId": "default_sequence_api_v1_workspaces__workspace_id__revenue_engine_sequences_default_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultSequenceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Default Sequence",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/settings": {
+      "get": {
+        "description": "Effective revenue-engine settings for the workspace.",
+        "operationId": "get_settings_api_v1_workspaces__workspace_id__revenue_engine_settings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevenueEngineSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Settings",
+        "tags": [
+          "Revenue Engine"
+        ]
+      },
+      "put": {
+        "description": "Replace revenue-engine settings (admin). Autonomy needs ``validated``.",
+        "operationId": "put_settings_api_v1_workspaces__workspace_id__revenue_engine_settings_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevenueEngineSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevenueEngineSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Put Settings",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/status": {
+      "get": {
+        "description": "Readiness + live state of the engine for this workspace.",
+        "operationId": "engine_status_api_v1_workspaces__workspace_id__revenue_engine_status_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevenueEngineStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Engine Status",
+        "tags": [
+          "Revenue Engine"
         ]
       }
     },

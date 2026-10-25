@@ -560,6 +560,30 @@ async def _test_google_ads_transparency(
     )
 
 
+async def _test_apollo(client: httpx.AsyncClient, api_key: str) -> IntegrationTestResult:
+    """Validate an Apollo.io API key via the usage-stats endpoint."""
+    from app.services.revenue_engine.apollo_client import (
+        ApolloAuthError,
+        ApolloClient,
+        ApolloError,
+    )
+
+    if not api_key:
+        return IntegrationTestResult(success=False, message="Apollo API key is required")
+    try:
+        await ApolloClient(api_key, http=client).usage_stats()
+    except ApolloAuthError:
+        return IntegrationTestResult(
+            success=False,
+            message=(
+                "Apollo rejected the key (it must be a master API key on a plan with API access)"
+            ),
+        )
+    except ApolloError as exc:
+        return IntegrationTestResult(success=False, message=f"Apollo error: {exc}")
+    return IntegrationTestResult(success=True, message="Successfully connected to Apollo")
+
+
 # Map integration types to their (uniform-signature) test functions.
 _INTEGRATION_TESTERS = {
     "calcom": _test_calcom,
@@ -567,6 +591,7 @@ _INTEGRATION_TESTERS = {
     "openai": _test_openai,
     "resend": _test_resend,
     "google_ads_transparency": _test_google_ads_transparency,
+    "apollo": _test_apollo,
 }
 
 # Integration types handled by a bespoke branch in ``test_integration`` because

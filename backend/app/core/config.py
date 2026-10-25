@@ -177,6 +177,19 @@ class Settings(BaseSettings):
     # Web people-extraction discovery worker + crawl caps.
     web_people_discovery_worker_enabled: bool = True
     web_people_discovery_poll_interval: int = 20
+    # --- Apollo revenue engine (per-workspace opt-in: settings.revenue_engine) ---
+    apollo_prospecting_worker_enabled: bool = True
+    apollo_prospecting_poll_interval: int = 300
+    prospect_research_worker_enabled: bool = True
+    prospect_research_poll_interval: int = 120
+    revenue_outreach_worker_enabled: bool = True
+    revenue_outreach_poll_interval: int = 60
+    revenue_reply_worker_enabled: bool = True
+    revenue_reply_poll_interval: int = 30
+    revenue_deal_worker_enabled: bool = True
+    revenue_deal_poll_interval: int = 900
+    revenue_optimization_worker_enabled: bool = True
+    revenue_optimization_poll_interval: int = 3600
     # Proactive operator reporting (morning plan / EOD recap / escalations over iMessage).
     operator_report_worker_enabled: bool = True
     operator_report_poll_interval: int = 300
