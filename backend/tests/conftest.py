@@ -16,6 +16,9 @@ from unittest.mock import AsyncMock, MagicMock
 os.environ.setdefault("SKIP_WEBHOOK_VERIFICATION", "false")
 os.environ.setdefault("CORS_ALLOW_VERCEL_PREVIEWS", "true")
 os.environ.setdefault("RUN_BACKGROUND_WORKERS", "true")
+# Never let tests read the developer's real Codex CLI login (~/.codex/auth.json).
+os.environ.setdefault("AI_LOCAL_CODEX_CLI", "false")
+os.environ.setdefault("AI_LOCAL_EZCODER_AUTH", "false")
 
 import pytest
 

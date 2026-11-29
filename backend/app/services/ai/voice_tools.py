@@ -142,6 +142,7 @@ def build_tools_list(
     enable_lookup_caller_record: bool = False,
     enable_take_message: bool = False,
     enable_collect_payment: bool = False,
+    enable_record_gift_interest: bool = False,
     timezone: str = "America/New_York",
 ) -> list[dict[str, Any]]:
     """Build a complete tools list based on enabled features.
@@ -187,6 +188,10 @@ def build_tools_list(
     if enable_collect_payment:
         tools.append(TOOL_DEFINITIONS["collect_payment"].render("grok"))
         tools.append(TOOL_DEFINITIONS["check_payment_status"].render("grok"))
+
+    # Komendly free-ads outcome capture (opt-in)
+    if enable_record_gift_interest:
+        tools.append(TOOL_DEFINITIONS["record_gift_interest"].render("grok"))
 
     # DTMF for IVR
     if enable_dtmf:
@@ -282,6 +287,7 @@ def get_tools_from_agent_config(
         enable_lookup_caller_record=is_lookup_caller_record_enabled(agent),
         enable_take_message=is_take_message_enabled(agent),
         enable_collect_payment=is_collect_payment_enabled(agent),
+        enable_record_gift_interest="record_gift_interest" in enabled_tools,
         timezone=timezone,
     )
 

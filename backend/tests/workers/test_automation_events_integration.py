@@ -253,8 +253,8 @@ async def test_missed_call_event_runs_automation() -> None:
     "event_type",
     [EVENT_ROLEPLAY_COMPLETED, EVENT_KNOWLEDGE_DOCUMENT_UPLOADED],
 )
-async def test_contactless_event_completes(event_type: str) -> None:
-    """Contactless events (roleplay/knowledge) still record a completed run."""
+async def test_contactless_event_rejects_contact_action(event_type: str) -> None:
+    """Stored legacy rules cannot run a contact action without a contact."""
     async with AsyncSessionLocal() as db:
         ws = await _workspace(db)
         automation = await _automation(db, ws.id, event_type, "n/a")
@@ -272,7 +272,7 @@ async def test_contactless_event_completes(event_type: str) -> None:
         await _drain(db)
         await db.commit()
 
-        # Event processed and a contactless execution recorded as completed.
+        # Event processed and the invalid rule is recorded as failed.
         await db.refresh(event)
         assert event.status == EVENT_STATUS_PROCESSED
         result = await db.execute(
@@ -282,7 +282,8 @@ async def test_contactless_event_completes(event_type: str) -> None:
             )
         )
         execution = result.scalar_one()
-        assert execution.status == "completed"
+        assert execution.status == "failed"
+        assert "this trigger has no contact" in (execution.error or "")
         assert execution.contact_id is None
 
 

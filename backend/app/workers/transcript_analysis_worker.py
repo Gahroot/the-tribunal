@@ -20,6 +20,10 @@ from app.models.conversation import Message
 from app.services.ai.bandit_reward_service import record_bandit_reward
 from app.services.ai.call_judge import judge_call
 from app.services.ai.model_config import Selection, resolve_model
+from app.services.ai.openai_credentials import (
+    openai_credentials_scope,
+    resolve_workspace_text_credentials,
+)
 from app.services.ai.transcript_analysis import analyze_transcript
 from app.workers.base import BaseWorker, WorkerRegistry
 from app.workers.retryable import RetryableWorker
@@ -109,8 +113,15 @@ class TranscriptAnalysisWorker(RetryableWorker, BaseWorker):
             self.logger.info("transcript_analysis_batch", count=len(items))
 
             policies = await _load_policies(db, items)
+            # Background judging runs on each workspace's own OpenAI integration
+            # (e.g. its Codex/ChatGPT subscription sign-in), else global creds.
+            credentials = {
+                workspace_id: await resolve_workspace_text_credentials(db, workspace_id)
+                for workspace_id in {msg.conversation.workspace_id for msg, _, _ in items}
+            }
 
             async def evaluate(
+                workspace_id: uuid.UUID,
                 transcript: str | None,
                 analyzed: object,
                 judged: object,
@@ -124,6 +135,16 @@ class TranscriptAnalysisWorker(RetryableWorker, BaseWorker):
                     "evaluation_failed",
                 ):
                     judged = None
+                with openai_credentials_scope(credentials.get(workspace_id)):
+                    return await _evaluate_scoped(transcript, analyzed, judged, extraction, judging)
+
+            async def _evaluate_scoped(
+                transcript: str,
+                analyzed: object,
+                judged: object,
+                extraction: Selection,
+                judging: Selection,
+            ) -> tuple[object, object]:
                 analysis = await asyncio.gather(
                     analyze_transcript(transcript, selection=extraction)
                     if analyzed is None
@@ -138,6 +159,7 @@ class TranscriptAnalysisWorker(RetryableWorker, BaseWorker):
             results = await asyncio.gather(
                 *(
                     evaluate(
+                        msg.conversation.workspace_id,
                         text,
                         None
                         if outcome.signals.get("analyzed") == "unavailable"

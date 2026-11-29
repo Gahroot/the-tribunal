@@ -4,14 +4,13 @@ Generates contextual SMS messages after failed voice calls using OpenAI.
 """
 
 import structlog
-from openai import AsyncOpenAI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.agent import Agent
 from app.models.campaign import Campaign
 from app.models.contact import Contact
-from app.services.ai.openai_credentials import get_openai_bearer_token
+from app.services.ai.openai_credentials import create_openai_client, is_text_ai_configured
 
 logger = structlog.get_logger()
 
@@ -21,7 +20,6 @@ async def generate_sms_fallback_message(
     campaign: Campaign,
     contact: Contact,
     call_outcome: str,
-    openai_api_key: str | None = None,
 ) -> str:
     """Generate AI-powered SMS fallback message after failed call.
 
@@ -30,13 +28,12 @@ async def generate_sms_fallback_message(
         campaign: Voice campaign
         contact: Contact who didn't answer
         call_outcome: Why call failed (no_answer, busy, voicemail, rejected)
-        openai_api_key: OpenAI API key (defaults to settings)
 
     Returns:
         Generated SMS message text
 
     Raises:
-        ValueError: If OpenAI API key is not configured
+        ValueError: If no text AI credential is configured
     """
     log = logger.bind(
         campaign_id=str(campaign.id),
@@ -44,8 +41,7 @@ async def generate_sms_fallback_message(
         call_outcome=call_outcome,
     )
 
-    api_key = openai_api_key or get_openai_bearer_token()
-    if not api_key:
+    if not is_text_ai_configured():
         raise ValueError("OpenAI credential required for AI fallback")
 
     # Get the agent's system prompt if configured
@@ -99,7 +95,7 @@ Rules:
     log.info("generating_ai_fallback_message")
 
     try:
-        client = AsyncOpenAI(api_key=api_key)
+        client = create_openai_client()
         response = await client.chat.completions.create(
             model="gpt-5.4-nano",
             messages=[{"role": "system", "content": system_prompt}],

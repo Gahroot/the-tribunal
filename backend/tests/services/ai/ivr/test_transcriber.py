@@ -58,7 +58,7 @@ class TestWhisperTranscriber:
         """
         mock_client = MagicMock()
         with patch(
-            "app.services.ai.ivr.transcriber.create_openai_client",
+            "app.services.ai.ivr.transcriber.create_openai_api_key_client",
             return_value=mock_client,
         ):
             t = WhisperTranscriber()

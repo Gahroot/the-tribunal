@@ -150,6 +150,9 @@ def extract_recording_url(payload: dict[str, Any]) -> str | None:
     return None
 
 
+_audio_unsupported_logged = False
+
+
 async def transcribe_recording(
     audio_bytes: bytes,
     *,
@@ -160,13 +163,20 @@ async def transcribe_recording(
 
     Returns the transcript text, or an empty string on failure.
     """
-    from app.services.ai.openai_credentials import create_openai_client
+    from app.services.ai.openai_credentials import create_openai_api_key_client
 
     if not audio_bytes:
         return ""
 
+    client = create_openai_api_key_client()
+    if client is None:
+        # The ChatGPT/Codex subscription route has no audio transcription.
+        global _audio_unsupported_logged
+        if not _audio_unsupported_logged:
+            _audio_unsupported_logged = True
+            log.info("voicemail_transcription_skipped_no_api_key")
+        return ""
     try:
-        client = create_openai_client()
         audio_file = io.BytesIO(audio_bytes)
         audio_file.name = filename
         response = await client.audio.transcriptions.create(
@@ -489,7 +499,7 @@ async def _classify_for_followup(
         raise
 
 
-async def process_voicemail_recording(  # noqa: PLR0911
+async def process_voicemail_recording(  # noqa: PLR0911, PLR0915
     call_control_id: str,
     recording_url: str | None,
     *,
@@ -547,17 +557,25 @@ async def process_voicemail_recording(  # noqa: PLR0911
             message.channel = MessageChannel.VOICEMAIL
         await db.commit()
 
-    # Download + transcribe.
-    audio = await _download_recording(recording_url, log)
-    transcript = await transcribe_recording(audio, log=log) if audio else ""
-
-    # Classify before marking the recording processed: if model retries fail,
-    # release our claim and let the provider retry without losing follow-up.
-    analysis = None
-    if run_followup and transcript:
-        analysis = await _classify_for_followup(
-            transcript, claim_key=claim_key, claim_value=claim_value, log=log
+        from app.services.ai.openai_credentials import (
+            openai_credentials_scope,
+            resolve_workspace_text_credentials,
         )
+
+        credentials = await resolve_workspace_text_credentials(db, workspace_id)
+
+    with openai_credentials_scope(credentials):
+        # Download + transcribe.
+        audio = await _download_recording(recording_url, log)
+        transcript = await transcribe_recording(audio, log=log) if audio else ""
+
+        # Classify before marking the recording processed: if model retries fail,
+        # release our claim and let the provider retry without losing follow-up.
+        analysis = None
+        if run_followup and transcript:
+            analysis = await _classify_for_followup(
+                transcript, claim_key=claim_key, claim_value=claim_value, log=log
+            )
 
     # Persist the transcript on the Message row (reuses save_call_transcript).
     transcript_json = json.dumps(

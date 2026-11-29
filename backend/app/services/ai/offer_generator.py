@@ -9,10 +9,9 @@ Value = (Dream Outcome × Likelihood of Achievement) / (Time × Effort)
 from typing import Any, Literal
 
 import structlog
-from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 
-from app.services.ai.openai_credentials import get_openai_bearer_token
+from app.services.ai.openai_credentials import create_openai_client, is_text_ai_configured
 from app.services.ai.structured_output import generate_structured
 
 logger = structlog.get_logger()
@@ -104,7 +103,6 @@ async def generate_offer_content(
     desired_outcome: str | None = None,
     pain_points: list[str] | None = None,
     unique_mechanism: str | None = None,
-    openai_api_key: str | None = None,
 ) -> dict[str, Any]:
     """Generate compelling offer content using AI.
 
@@ -116,7 +114,6 @@ async def generate_offer_content(
         desired_outcome: The dream outcome the customer wants
         pain_points: List of customer pain points to address
         unique_mechanism: What makes this offer different
-        openai_api_key: Optional API key (uses settings if not provided)
 
     Returns:
         Generated offer content dict with multiple options per field
@@ -126,10 +123,9 @@ async def generate_offer_content(
         target_audience=target_audience,
     )
 
-    api_key = openai_api_key or get_openai_bearer_token()
-    if not api_key:
-        log.error("no_openai_api_key")
-        return {"success": False, "error": "OpenAI API key not configured"}
+    if not is_text_ai_configured():
+        log.error("no_text_ai_credential")
+        return {"success": False, "error": "AI credential not configured"}
 
     # Build the generation prompt
     prompt_parts = [
@@ -222,7 +218,7 @@ Generate 3 options for each element. Return JSON with this exact structure:
     ]
 }}"""
 
-    client = AsyncOpenAI(api_key=api_key)
+    client = create_openai_client()
 
     generated = await generate_structured(
         client=client,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import func, select
@@ -62,6 +63,9 @@ async def _setup_workspace(db, *, with_offer: bool = True, contacts: int = MIN_B
                 phone_hash=hash_phone(phone),
                 status="new",
                 source="ad_library",
+                sms_consent_status="opted_in",
+                sms_consent_source="test_fixture",
+                sms_consent_collected_at=datetime.now(UTC),
             )
         )
     db.add(
@@ -149,9 +153,7 @@ async def test_missing_offer_emits_nudge_instead_of_guessing() -> None:
         await worker._process_items()
 
         assert await _launch_actions(db, ws.id) == []
-        nudges = await db.execute(
-            select(HumanNudge).where(HumanNudge.workspace_id == ws.id)
-        )
+        nudges = await db.execute(select(HumanNudge).where(HumanNudge.workspace_id == ws.id))
         rows = list(nudges.scalars().all())
         assert len(rows) == 1
         assert rows[0].contact_id is None

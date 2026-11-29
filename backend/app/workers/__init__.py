@@ -30,6 +30,9 @@ from app.workers.base import BaseWorker
 from app.workers.campaign_worker import _registry as campaign_registry
 from app.workers.drip_campaign_worker import _registry as drip_campaign_registry
 from app.workers.enrichment_worker import _registry as enrichment_registry
+from app.workers.enterprise_commission_worker import (
+    _registry as enterprise_commission_registry,
+)
 from app.workers.experiment_evaluation_worker import _registry as experiment_evaluation_registry
 from app.workers.followup_worker import _registry as followup_registry
 from app.workers.message_test_worker import _registry as message_test_registry
@@ -383,6 +386,14 @@ WORKER_SPECS: tuple[WorkerSpec, ...] = (
         dependencies=("postgres",),
         enabled=lambda s: s.revenue_optimization_worker_enabled,
         enabled_setting="revenue_optimization_worker_enabled",
+    ),
+    # Enterprise demo commissions: idle unless a workspace has open commissions.
+    WorkerSpec(
+        name="enterprise_commission_worker",
+        registry=enterprise_commission_registry,
+        dependencies=("postgres", "ezcoder_cli", "vercel_cli"),
+        enabled=lambda s: s.enterprise_acquisition_worker_enabled,
+        enabled_setting="enterprise_acquisition_worker_enabled",
     ),
 )
 

@@ -39,9 +39,9 @@ async def test_sample_filters_workspace_and_date_not_active_status():
     assert "private" not in repr(verdicts)
     resolve.assert_awaited_with(db, "transcript_judgment", workspace_id, agent_id)
     sql = str(
-        db.execute.await_args.args[0].compile(
-            dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True}
-        )
+        db.execute.await_args_list[0]
+        .args[0]
+        .compile(dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True})
     )
     assert "conversations.workspace_id = agents.workspace_id" in sql
     assert "messages.created_at >=" in sql

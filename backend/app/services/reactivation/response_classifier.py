@@ -15,9 +15,9 @@ Each classification maps to an action:
 import asyncio
 
 import structlog
-from openai import AsyncOpenAI
 
 from app.models.drip_campaign import ResponseCategory
+from app.services.ai.openai_credentials import create_openai_client, is_text_ai_configured
 
 logger = structlog.get_logger()
 
@@ -211,10 +211,9 @@ _CLASSIFY_SYSTEM_PROMPT = (
 async def classify_by_llm(
     message: str,
     conversation_context: list[dict[str, str]] | None,
-    openai_api_key: str,
 ) -> ResponseCategory:
     """Classify a message using LLM when keyword matching is ambiguous."""
-    client = AsyncOpenAI(api_key=openai_api_key)
+    client = create_openai_client()
 
     user_content = f'Contact\'s reply: "{message}"'
     if conversation_context:
@@ -268,14 +267,12 @@ async def classify_by_llm(
 async def classify_response(
     message: str,
     conversation_context: list[dict[str, str]] | None = None,
-    openai_api_key: str | None = None,
 ) -> ResponseCategory:
     """Classify an inbound SMS reply. Keyword-first, LLM-fallback.
 
     Args:
         message: The inbound SMS text
         conversation_context: Optional recent messages for LLM context
-        openai_api_key: Required for LLM fallback
 
     Returns:
         The classified ResponseCategory
@@ -291,8 +288,8 @@ async def classify_response(
         return keyword_result
 
     # Layer 2: LLM fallback
-    if openai_api_key:
-        llm_result = await classify_by_llm(message, conversation_context, openai_api_key)
+    if is_text_ai_configured():
+        llm_result = await classify_by_llm(message, conversation_context)
         logger.info(
             "response_classified_by_llm",
             category=llm_result.value,

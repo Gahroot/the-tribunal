@@ -1,6 +1,7 @@
 """Application configuration."""
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -44,6 +45,27 @@ class Settings(BaseSettings):
     openai_oauth_token_url: str = "https://auth.openai.com/oauth/token"
     openai_oauth_originator: str = ""
     openai_oauth_user_agent: str = ""
+    # Background text AI on a ChatGPT/Codex subscription goes through the Codex
+    # Responses route, which only serves Codex-listed models.
+    openai_codex_base_url: str = "https://chatgpt.com/backend-api/codex"
+    # Global (non-workspace) text AI credential order. "codex" (default): the
+    # ChatGPT/Codex subscription only -- OPENAI_OAUTH_ACCESS_TOKEN, then the local
+    # Codex CLI login file; OPENAI_API_KEY is used for text only when
+    # OPENAI_ALLOW_API_KEY_FALLBACK=true. "api_key": metered OPENAI_API_KEY first.
+    ai_provider: Literal["codex", "api_key"] = "codex"
+    openai_allow_api_key_fallback: bool = False
+    # Local Codex CLI login (~/.codex/auth.json or CODEX_AUTH_FILE), read-only.
+    ai_local_codex_cli: bool = True
+    codex_auth_file: str = ""
+    # Refresh an expired auth-file token and write the rotated tokens back to
+    # the same file (atomic, locked, one-time .tribunal-backup) so the Codex CLI
+    # stays logged in too.
+    codex_auth_file_refresh: bool = True
+    # EZ Coder's ChatGPT/Codex login (~/.ezcoder/auth.json or EZCODER_AUTH_FILE),
+    # tried after the Codex CLI login. Strictly read-only: never refreshed/written.
+    ai_local_ezcoder_auth: bool = True
+    ezcoder_auth_file: str = ""
+    openai_codex_text_model: str = "gpt-5.6-luna"
     openai_realtime_model: str = "gpt-realtime-2"
     transcript_analysis_model: str = "gpt-5.4-nano"
     transcript_judgment_model: str = "gpt-5.4-mini"
@@ -80,6 +102,27 @@ class Settings(BaseSettings):
     mac_relay_webhook_token: str = ""
     mac_relay_backend_webhook_url: str = ""
     mac_relay_default_service: str = "imessage"  # imessage | sms | auto
+
+    # Komendly voice bridge (Kly hands cold leads to Tribunal voice campaigns)
+    komendly_bridge_token: str = ""
+    komendly_workspace_id: str = ""
+    komendly_voice_enabled: bool = False
+    # Cold calls to VoIP lines whose carrier is a known business phone provider.
+    # Off by default: a compliance-policy choice for the owner.
+    komendly_allow_business_voip: bool = False
+    komendly_business_voip_carriers: str = (
+        "ringcentral,nextiva,ooma,vonage,8x8,dialpad,grasshopper,jive,goto,"
+        "intermedia,mitel,spectrum voice,comcast business,vonage business,zoom"
+    )
+    komendly_daily_call_cap: int = 1000
+    komendly_hourly_call_cap: int = 100
+    komendly_max_concurrent_calls: int = 8
+    komendly_per_number_hourly_cap: int = 12
+    komendly_per_number_daily_cap: int = 75
+    komendly_campaign_id: str = ""
+    # v1.1 text delivery: POST /komendly-bridge/sms kill switch + optional sender override.
+    komendly_sms_enabled: bool = False
+    komendly_sms_from: str = ""
 
     # Cal.com
     calcom_api_key: str = ""
@@ -190,6 +233,15 @@ class Settings(BaseSettings):
     revenue_deal_poll_interval: int = 900
     revenue_optimization_worker_enabled: bool = True
     revenue_optimization_poll_interval: int = 3600
+    # --- Enterprise demo acquisition (per-workspace opt-in: settings.enterprise_acquisition) ---
+    enterprise_acquisition_worker_enabled: bool = True
+    enterprise_acquisition_poll_interval: int = 60
+    # Process-wide kill switch: no builds launch, no deploys, no enterprise sends.
+    enterprise_acquisition_kill_switch: bool = False
+    # Root for per-commission EZCODER build dirs (default ~/.tribunal/demo-builds).
+    enterprise_demo_build_root: str = ""
+    # Process-wide cap on concurrently running EZCODER builds (all workspaces).
+    enterprise_max_concurrent_builds: int = 2
     # Proactive operator reporting (morning plan / EOD recap / escalations over iMessage).
     operator_report_worker_enabled: bool = True
     operator_report_poll_interval: int = 300

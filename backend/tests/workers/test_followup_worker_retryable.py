@@ -51,7 +51,7 @@ async def test_provider_acceptance_controls_followup_progress(outcome):
     worker = FollowupWorker()
     try:
         with (
-            patch("app.workers.followup_worker.get_openai_bearer_token", return_value="fixture"),
+            patch("app.workers.followup_worker.is_text_ai_configured", return_value=True),
             patch(
                 "app.workers.followup_worker.generate_followup_message",
                 AsyncMock(return_value="fixture draft"),

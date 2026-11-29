@@ -291,14 +291,18 @@ async def summarize_and_store_call(  # noqa: PLR0911 - sequential guard clauses
             agent = agent_result.scalar_one_or_none()
             agent_name = agent.name if agent else None
 
-        summary = await summarize_call_transcript(
-            transcript_text,
-            agent_name=agent_name,
-            contact_name=contact_name,
-            selection=await resolve_model(
-                db, "caller_memory", conversation.workspace_id, message.agent_id
-            ),
+        from app.services.ai.openai_credentials import workspace_openai_scope
+
+        selection = await resolve_model(
+            db, "caller_memory", conversation.workspace_id, message.agent_id
         )
+        async with workspace_openai_scope(db, conversation.workspace_id):
+            summary = await summarize_call_transcript(
+                transcript_text,
+                agent_name=agent_name,
+                contact_name=contact_name,
+                selection=selection,
+            )
         if not summary:
             log.info("caller_memory_no_summary", message_id=str(message.id))
             return False

@@ -23,7 +23,7 @@ from app.models.campaign import Campaign, CampaignStatus
 from app.models.campaign_report import CampaignReport
 from app.models.pending_action import PendingAction
 from app.services.ai.model_config import Selection, resolve_model
-from app.services.ai.openai_credentials import create_openai_client
+from app.services.ai.openai_credentials import create_openai_client, has_workspace_openai_scope
 from app.services.ai.structured_output import generate_structured
 from app.services.approval.approval_gate_service import ApprovalGateService
 from app.services.campaigns.attempt_funnel import get_attempt_funnel
@@ -476,6 +476,8 @@ class OutboundImprovementSuggestionService:
         self._approval_gate = approval_gate or ApprovalGateService()
 
     def _get_client(self) -> AsyncOpenAI:
+        if has_workspace_openai_scope():
+            return create_openai_client()
         if self._client is None:
             self._client = create_openai_client()
         return self._client

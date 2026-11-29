@@ -559,6 +559,7 @@ class VoiceAgentSession(VoiceAgentBase):
             )
             return
 
+        message: str | None = None
         # For OUTBOUND calls: Use a pattern interrupt opener
         # Be honest and disarming - give them control
         if is_outbound:

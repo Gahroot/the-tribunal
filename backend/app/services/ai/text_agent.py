@@ -25,7 +25,11 @@ from app.models.conversation import Conversation, Message
 from app.models.prompt_version import PromptVersion
 from app.models.workspace import Workspace
 from app.services.ai.message_context_builder import build_message_context
-from app.services.ai.openai_credentials import OpenAICredentialError, resolve_openai_credentials
+from app.services.ai.openai_credentials import (
+    OpenAICredentialError,
+    openai_credentials_scope,
+    resolve_text_credentials,
+)
 from app.services.ai.opt_out_detector import (
     classify_opt_out_intent,
     has_potential_opt_out_keywords,
@@ -103,11 +107,11 @@ async def process_inbound_with_ai(  # noqa: PLR0911
         return
 
     try:
-        credential_context = await resolve_openai_credentials(db, workspace_id)
+        # Workspace integration, else the global Codex-subscription order.
+        credential_context = await resolve_text_credentials(db, workspace_id)
     except OpenAICredentialError:
         log.error("no_openai_credential")
         return
-    openai_key = credential_context.bearer_token
 
     # === AI-POWERED OPT-OUT DETECTION ===
     # Get last inbound message to check for opt-out intent
@@ -129,11 +133,11 @@ async def process_inbound_with_ai(  # noqa: PLR0911
         messages_context = await build_message_context(conversation, db, max_messages=5)
 
         # Run AI classifier to verify intent
-        is_genuine_opt_out = await classify_opt_out_intent(
-            message=last_inbound.body,
-            conversation_context=messages_context,
-            openai_api_key=openai_key,
-        )
+        with openai_credentials_scope(credential_context):
+            is_genuine_opt_out = await classify_opt_out_intent(
+                message=last_inbound.body,
+                conversation_context=messages_context,
+            )
 
         if is_genuine_opt_out:
             # Confirmed opt-out - disable AI and don't respond
@@ -160,13 +164,13 @@ async def process_inbound_with_ai(  # noqa: PLR0911
     )
 
     # Generate response
-    response_text = await generate_text_response(
-        agent=agent,
-        conversation=conversation,
-        db=db,
-        openai_api_key=openai_key,
-        trace=trace,
-    )
+    with openai_credentials_scope(credential_context):
+        response_text = await generate_text_response(
+            agent=agent,
+            conversation=conversation,
+            db=db,
+            trace=trace,
+        )
 
     if not response_text:
         log.warning("no_response_generated")

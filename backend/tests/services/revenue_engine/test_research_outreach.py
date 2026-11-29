@@ -269,6 +269,7 @@ async def test_research_llm_path(ws_id: uuid.UUID, monkeypatch: pytest.MonkeyPat
         )
 
     monkeypatch.setattr(creds, "is_openai_configured", lambda: True)
+    monkeypatch.setattr(creds, "is_text_ai_configured", lambda: True)
     monkeypatch.setattr(creds, "create_openai_client", lambda: None)
     monkeypatch.setattr(so, "generate_structured", fake_generate)
     async with AsyncSessionLocal() as db:

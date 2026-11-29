@@ -8,7 +8,6 @@ from datetime import UTC, datetime
 from typing import Any, Literal
 
 import structlog
-from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,7 +15,7 @@ from sqlalchemy.orm import selectinload
 
 from app.models.contact import Contact
 from app.models.conversation import Conversation, Message
-from app.services.ai.openai_credentials import get_openai_bearer_token
+from app.services.ai.openai_credentials import create_openai_client, is_text_ai_configured
 from app.services.ai.structured_output import generate_structured
 
 logger = structlog.get_logger()
@@ -195,13 +194,11 @@ async def get_conversation_transcript(
 
 async def extract_qualification_signals(
     transcript: str,
-    openai_api_key: str,
 ) -> dict[str, Any]:
     """Extract qualification signals from conversation transcript using AI.
 
     Args:
         transcript: The conversation transcript
-        openai_api_key: OpenAI API key
 
     Returns:
         Extracted qualification signals dict
@@ -212,7 +209,7 @@ async def extract_qualification_signals(
         log.info("empty_transcript")
         return _empty_signals()
 
-    client = AsyncOpenAI(api_key=openai_api_key)
+    client = create_openai_client()
 
     signals = await generate_structured(
         client=client,
@@ -354,14 +351,12 @@ async def calculate_response_rate(contact_id: int, db: AsyncSession) -> float:
 async def analyze_and_qualify_contact(
     contact_id: int,
     db: AsyncSession,
-    openai_api_key: str | None = None,
 ) -> dict[str, Any]:
     """Analyze contact conversations and update qualification status.
 
     Args:
         contact_id: The contact ID
         db: Database session
-        openai_api_key: Optional OpenAI API key (uses settings if not provided)
 
     Returns:
         Dict with qualification results
@@ -369,10 +364,9 @@ async def analyze_and_qualify_contact(
     log = logger.bind(contact_id=contact_id)
     log.info("analyzing_contact")
 
-    api_key = openai_api_key or get_openai_bearer_token()
-    if not api_key:
-        log.error("no_openai_api_key")
-        return {"success": False, "error": "OpenAI API key not configured"}
+    if not is_text_ai_configured():
+        log.error("no_text_ai_credential")
+        return {"success": False, "error": "AI credential not configured"}
 
     # Get contact
     result = await db.execute(select(Contact).where(Contact.id == contact_id))
@@ -395,7 +389,7 @@ async def analyze_and_qualify_contact(
         }
 
     # Extract qualification signals
-    signals = await extract_qualification_signals(transcript, api_key)
+    signals = await extract_qualification_signals(transcript)
 
     # Add metadata
     signals["last_analyzed_at"] = datetime.now(UTC).isoformat()
@@ -487,9 +481,8 @@ async def batch_analyze_contacts(
     """
     log = logger.bind(workspace_id=workspace_id)
 
-    api_key = get_openai_bearer_token()
-    if not api_key:
-        return {"success": False, "error": "OpenAI API key not configured"}
+    if not is_text_ai_configured():
+        return {"success": False, "error": "AI credential not configured"}
 
     # Get contacts that need analysis (never analyzed or analyzed >24h ago)
     from sqlalchemy import text
@@ -518,7 +511,7 @@ async def batch_analyze_contacts(
 
     for contact in contacts:
         try:
-            analysis = await analyze_and_qualify_contact(contact.id, db, api_key)
+            analysis = await analyze_and_qualify_contact(contact.id, db)
             if analysis.get("success"):
                 analyzed += 1
                 if analysis.get("is_qualified"):

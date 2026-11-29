@@ -31,6 +31,7 @@ _HANDLER_MODULES = (
     "app.services.revenue_engine.reply_handlers",
     "app.services.revenue_engine.deal_handlers",
     "app.services.revenue_engine.optimizer_handlers",
+    "app.services.revenue_engine.enterprise.outreach_handlers",
 )
 
 

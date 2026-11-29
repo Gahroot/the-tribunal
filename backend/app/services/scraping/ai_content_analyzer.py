@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup
 from openai import APIConnectionError, APITimeoutError, AsyncOpenAI, RateLimitError
 
 from app.schemas.find_leads_ai import WebsiteSummary
-from app.services.ai.openai_credentials import get_openai_bearer_token
+from app.services.ai.openai_credentials import create_openai_client
 from app.services.ai.structured_output import generate_structured
 
 logger = structlog.get_logger()
@@ -63,8 +63,8 @@ For decision_maker_title, extract their title/role
 class AIContentAnalyzerService:
     """Service for AI-powered website content analysis."""
 
-    def __init__(self, api_key: str | None = None) -> None:
-        self._openai = AsyncOpenAI(api_key=api_key or get_openai_bearer_token())
+    def __init__(self, client: AsyncOpenAI | None = None) -> None:
+        self._openai = client or create_openai_client()
         self.logger = logger.bind(component="ai_content_analyzer")
 
     def _extract_text(self, html: str, max_chars: int = 8000) -> str:

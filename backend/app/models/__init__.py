@@ -26,6 +26,14 @@ from app.models.demo_request import DemoRequest
 from app.models.device_token import DeviceToken
 from app.models.drip_campaign import DripCampaign, DripEnrollment
 from app.models.email_event import EmailEvent, EmailEventType
+from app.models.enterprise_acquisition import (
+    DemoCommission,
+    EnterpriseAccount,
+    EnterpriseEvidence,
+    EnterpriseQualification,
+    EnterpriseStakeholder,
+    EnterpriseUseCase,
+)
 from app.models.failed_job import (
     FAILED_JOB_STATUS_ABANDONED,
     FAILED_JOB_STATUS_PENDING,
@@ -39,6 +47,7 @@ from app.models.ideal_customer_profile import IdealCustomerProfile
 from app.models.invitation import WorkspaceInvitation
 from app.models.knowledge_chunk import KnowledgeChunk
 from app.models.knowledge_document import KnowledgeDocument
+from app.models.komendly_bridge import KomendlyBridgeEvent, KomendlyBridgeLead
 from app.models.lead_discovery_job import (
     DiscoveryJobStatus,
     DiscoverySourceType,
@@ -172,6 +181,12 @@ __all__ = [
     "RevenueEngineEvent",
     "RevenueEventType",
     "EmailSuppression",
+    "DemoCommission",
+    "EnterpriseAccount",
+    "EnterpriseEvidence",
+    "EnterpriseQualification",
+    "EnterpriseStakeholder",
+    "EnterpriseUseCase",
     "LeadEnrichmentResult",
     "ProspectStatus",
     "ProspectIdentityKind",
@@ -240,6 +255,8 @@ __all__ = [
     "KnowledgeChunk",
     "LinkClick",
     "PendingAction",
+    "KomendlyBridgeEvent",
+    "KomendlyBridgeLead",
     "PhoneMessage",
     "PhoneMessageStatus",
     "PhoneMessageUrgency",

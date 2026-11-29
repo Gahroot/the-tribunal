@@ -374,6 +374,7 @@ class TestApprovalWorkerKey:
 
     async def test_notify_pending_action_forwards_notification_key(self) -> None:
         from app.services.approval.approval_delivery_service import ApprovalDeliveryService
+        from app.services.outbound.delivery import OutboundDeliveryService
 
         service = ApprovalDeliveryService()
         action_id = uuid4()
@@ -405,22 +406,19 @@ class TestApprovalWorkerKey:
                 AsyncMock(return_value=phone),
             ),
             patch(
-                "app.services.approval.approval_delivery_service.get_text_message_provider"
-            ) as provider_factory,
-            patch(
-                "app.services.approval.approval_delivery_service.push_notification_service"
-            ) as push_service,
+                "app.services.approval.approval_delivery_service.outbound_delivery_service.deliver",
+                AsyncMock(return_value=SimpleNamespace(delivered=True)),
+            ) as deliver,
         ):
-            sms_instance = provider_factory.return_value
-            sms_instance.send_message = AsyncMock(return_value=SimpleNamespace(id=uuid4()))
-            sms_instance.close = AsyncMock()
-            push_service.send_to_workspace_members = AsyncMock(return_value=None)
-
             ok = await service.notify_pending_action(db, action)  # type: ignore[arg-type]
 
         assert ok is True
-        call_kwargs = sms_instance.send_message.call_args.kwargs
-        assert call_kwargs["idempotency_key"] == derive("approval_notification_sms", action_id)
+        (request,) = [
+            call.args[1] for call in deliver.await_args_list if call.args[1].channel == "sms"
+        ]
+        assert OutboundDeliveryService()._resolve_idempotency_key(request) == derive(
+            "approval_notification_sms", action_id
+        )
 
 
 # ---------------------------------------------------------------------------

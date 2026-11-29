@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useWorkspaceId } from "@/hooks/useWorkspaceId";
 
 import { DealsTab } from "./deals-tab";
+import { EnterpriseTab } from "./enterprise-tab";
 import { IcpsTab } from "./icps-tab";
 import { OptimizationTab } from "./optimization-tab";
 import { OverviewTab } from "./overview-tab";
@@ -37,6 +38,7 @@ export function RevenueEnginePage() {
               <TabsTrigger value="replies">Replies</TabsTrigger>
               <TabsTrigger value="deals">Deals</TabsTrigger>
               <TabsTrigger value="optimization">Optimization</TabsTrigger>
+              <TabsTrigger value="enterprise">Enterprise</TabsTrigger>
               <TabsTrigger value="settings">Settings</TabsTrigger>
             </TabsList>
             <TabsContent value="overview" className="pt-4">
@@ -56,6 +58,9 @@ export function RevenueEnginePage() {
             </TabsContent>
             <TabsContent value="optimization" className="pt-4">
               <OptimizationTab workspaceId={workspaceId} />
+            </TabsContent>
+            <TabsContent value="enterprise" className="pt-4">
+              <EnterpriseTab workspaceId={workspaceId} />
             </TabsContent>
             <TabsContent value="settings" className="pt-4">
               <SettingsTab workspaceId={workspaceId} />

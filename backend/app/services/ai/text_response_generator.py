@@ -27,6 +27,7 @@ from app.services.ai.message_context_builder import (
     get_offer_context,
     get_workspace_timezone,
 )
+from app.services.ai.openai_credentials import create_openai_client
 from app.services.ai.structured_output import generate_structured
 from app.services.ai.text_prompt_builder import (
     FOLLOWUP_SYSTEM_PROMPT,
@@ -292,7 +293,6 @@ async def generate_text_response(  # noqa: PLR0915, PLR0912
     agent: Agent,
     conversation: Conversation,
     db: AsyncSession,
-    openai_api_key: str,
     trace: OutboundTraceDraft | None = None,
 ) -> str | None:
     """Generate AI response for a text conversation.
@@ -303,7 +303,6 @@ async def generate_text_response(  # noqa: PLR0915, PLR0912
         agent: The text agent to use
         conversation: The conversation
         db: Database session
-        openai_api_key: OpenAI API key
         trace: Optional decision/trace accumulator. When provided, it is filled
             in place with the prompt, model params, and retrieved knowledge
             snippets so the send can be explained after the fact.
@@ -394,7 +393,7 @@ async def generate_text_response(  # noqa: PLR0915, PLR0912
         )
 
     # Create OpenAI client
-    client = AsyncOpenAI(api_key=openai_api_key)
+    client = create_openai_client()
 
     try:
         # Build messages for API call
@@ -580,7 +579,6 @@ async def generate_text_response(  # noqa: PLR0915, PLR0912
 async def generate_followup_message(
     conversation: Conversation,
     db: AsyncSession,
-    openai_api_key: str,
     custom_instructions: str | None = None,
 ) -> str | None:
     """Generate an AI follow-up message for a conversation.
@@ -591,7 +589,6 @@ async def generate_followup_message(
     Args:
         conversation: The conversation to generate a follow-up for
         db: Database session
-        openai_api_key: OpenAI API key
         custom_instructions: Optional custom instructions to guide the message
 
     Returns:
@@ -647,7 +644,7 @@ Recent conversation:
     user_prompt += "\n\nWrite a short, friendly follow-up message:"
 
     # Create OpenAI client
-    client = AsyncOpenAI(api_key=openai_api_key)
+    client = create_openai_client()
 
     try:
         followup_text = await _validated_text(

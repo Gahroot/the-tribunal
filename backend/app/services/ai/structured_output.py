@@ -8,11 +8,12 @@ from pydantic import BaseModel
 from pydantic_ai import Agent, ModelRetry
 from pydantic_ai.messages import ModelMessage, ModelResponse
 from pydantic_ai.models import Model, ModelRequestParameters
-from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.models.openai import OpenAIChatModel, OpenAIResponsesModel
 from pydantic_ai.models.wrapper import WrapperModel
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.settings import ModelSettings
 
+from app.services.ai.codex_responses import CodexOpenAIClient
 from app.services.ai.model_config import Selection, Task, log_model_usage
 
 
@@ -61,7 +62,13 @@ async def generate_structured[Output: BaseModel](
     validate: Callable[[Output], None] | None = None,
 ) -> Output:
     """Reject malformed data, retry through the model, and propagate exhausted retries."""
-    chat_model: Model = OpenAIChatModel(model, provider=OpenAIProvider(openai_client=client))
+    provider = OpenAIProvider(openai_client=client)
+    chat_model: Model
+    if isinstance(client, CodexOpenAIClient):
+        # The Codex subscription route only speaks the Responses API.
+        chat_model = OpenAIResponsesModel(model, provider=provider)
+    else:
+        chat_model = OpenAIChatModel(model, provider=provider)
     if selection is not None and task is not None:
         chat_model = _UsageLoggedModel(chat_model, selection, task)
     agent = Agent(

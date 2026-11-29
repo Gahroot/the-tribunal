@@ -38,6 +38,28 @@ from app.services.tags import TagService
 from app.utils.background_tasks import spawn_background_task
 
 
+async def _record_enterprise_booking(
+    booking_uid: str, attendees: list[Any], scheduled_at: datetime, log: Any
+) -> None:
+    """Enterprise-acquisition funnel: ``ea_meeting_booked`` for stakeholder attendees.
+
+    Runs in its own session and never breaks the contact/appointment flow below.
+    """
+    from app.services.revenue_engine.enterprise.funnel import record_calcom_booking
+
+    emails = [str(a.get("email") or "") for a in attendees if isinstance(a, dict)]
+    try:
+        async with AsyncSessionLocal() as db:
+            row = await record_calcom_booking(
+                db, booking_uid=booking_uid, attendee_emails=emails, scheduled_at=scheduled_at
+            )
+            if row is not None:
+                await db.commit()
+                log.info("enterprise_meeting_booked", event_id=str(row.id))
+    except Exception:  # noqa: BLE001 - funnel attribution must not block booking handling
+        log.exception("enterprise_meeting_booked_failed")
+
+
 async def handle_booking_created(data: dict[str, Any], log: Any) -> None:  # noqa: PLR0912, PLR0915
     """Handle new Cal.com booking.
 
@@ -81,6 +103,8 @@ async def handle_booking_created(data: dict[str, Any], log: Any) -> None:  # noq
     except Exception as e:
         log.warning("invalid_datetime_format", error=str(e))
         return
+
+    await _record_enterprise_booking(booking_uid, attendees, scheduled_at, log)
 
     async with AsyncSessionLocal() as db:
         # Look up contact by email with phone-number fallback

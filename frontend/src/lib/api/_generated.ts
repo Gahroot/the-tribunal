@@ -308,6 +308,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/komendly-bridge/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Events
+         * @description Bridge events after a monotonic id cursor.
+         */
+        get: operations["get_events_api_v1_komendly_bridge_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/komendly-bridge/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Leads
+         * @description Gate and queue leads for Komendly AI voice calls (idempotent on external_id).
+         */
+        post: operations["post_leads_api_v1_komendly_bridge_leads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/komendly-bridge/sms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Sms
+         * @description Text the gift link to the number the recipient asked for on the call (v1.1).
+         */
+        post: operations["post_sms_api_v1_komendly_bridge_sms_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/komendly-bridge/suppress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Suppress
+         * @description Opt the phone out globally and stop any pending call for the external_id.
+         */
+        post: operations["post_suppress_api_v1_komendly_bridge_suppress_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/p/demo/call": {
         parameters: {
             query?: never;
@@ -6274,6 +6354,446 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Accounts */
+        get: operations["list_accounts_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Pilot Accounts
+         * @description Upsert accounts from the ``pilot_accounts.json`` shape (deduped by domain/CIK/CRD).
+         */
+        post: operations["import_pilot_accounts_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Account */
+        get: operations["get_account_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Account
+         * @description Pause/resume, account kill switch, exclude/un-exclude, notes.
+         */
+        patch: operations["update_account_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/commissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Account Commission
+         * @description Queue an EZCODER demo build. Idempotent: 201 when created, 200 on replay.
+         */
+        post: operations["create_account_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__commissions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/loss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Account Lost
+         * @description Mark the account lost with a reason from ``LOSS_REASONS`` (stops outreach).
+         */
+        post: operations["mark_account_lost_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__loss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/qualification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Override Account Qualification
+         * @description Human override: appends a new scorecard version carrying the reason.
+         */
+        patch: operations["override_account_qualification_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__qualification_patch"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/qualify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Qualify
+         * @description Dossier -> use case -> scorecard -> decision (new scorecard version).
+         */
+        post: operations["qualify_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__qualify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/research": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Research Account
+         * @description (Re)build the sourced dossier (website fetched as untrusted content).
+         */
+        post: operations["research_account_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__research_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/sales-stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Sales Stage
+         * @description Human mark of a sales stage (meeting held, proposal, signed/invoiced/collected + amount).
+         */
+        post: operations["mark_sales_stage_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__sales_stage_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/select-use-case": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Select Account Use Case
+         * @description Pin an existing candidate (``use_case_id``) or (re)run the selector.
+         */
+        post: operations["select_account_use_case_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__select_use_case_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/stakeholders/{stakeholder_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Stakeholder
+         * @description Set an operator-entered email (creates/links a deduped prospect) and/or role.
+         */
+        patch: operations["patch_stakeholder_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__stakeholders__stakeholder_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Demo Commission */
+        get: operations["get_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Demo Commission */
+        post: operations["cancel_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}/deploy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Deploy Demo Commission
+         * @description Deploy a verified demo. Returns the access passcode once.
+         */
+        post: operations["deploy_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__deploy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}/outreach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue Commission Outreach
+         * @description Draft a first-touch email for a stakeholder and park it for approval.
+         *
+         *     Guard failures return ``status="blocked"`` with the reason (200); unknown
+         *     commission/stakeholder -> 404; no verified fact to cite -> 409.
+         */
+        post: operations["queue_commission_outreach_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__outreach_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Demo Commission
+         * @description Queued/remediation: clear the block (and grant one more attempt if exhausted).
+         *     Rejected/cancelled: queue a fresh commission (idempotent per original, 201).
+         */
+        post: operations["retry_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke Demo Commission
+         * @description Revoke a deployed demo and take the deployment down.
+         */
+        post: operations["revoke_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Verification Check
+         * @description Record one independent verification gate item (the worker applies the gate).
+         */
+        post: operations["record_verification_check_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__verification_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}/verify-hosted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Hosted Commission
+         * @description Pair an independent clean-browser evidence reference with a fresh anonymous check.
+         */
+        post: operations["verify_hosted_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__verify_hosted_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/discovery/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Discovery
+         * @description SEC EDGAR Form D full-text query -> deduped account upsert.
+         */
+        post: operations["run_discovery_api_v1_workspaces__workspace_id__revenue_engine_enterprise_discovery_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/funnel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Enterprise Funnel
+         * @description Attributable funnel with explicit denominators and the largest bottleneck.
+         */
+        get: operations["get_enterprise_funnel_api_v1_workspaces__workspace_id__revenue_engine_enterprise_funnel_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Enterprise Settings
+         * @description Effective enterprise-acquisition settings (contains no secrets).
+         */
+        get: operations["get_enterprise_settings_api_v1_workspaces__workspace_id__revenue_engine_enterprise_settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Enterprise Settings
+         * @description Partial update of caps, kill switch, allowlist, sender identity, postal address.
+         */
+        patch: operations["patch_enterprise_settings_api_v1_workspaces__workspace_id__revenue_engine_enterprise_settings_patch"];
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/revenue-engine/icp-presets": {
         parameters: {
             query?: never;
@@ -7929,6 +8449,22 @@ export interface components {
             last_used_at: string | null;
             /** Name */
             name: string;
+        };
+        /**
+         * AccountUpdate
+         * @description Operator controls. ``excluded`` true suppresses the account (with a reason).
+         */
+        AccountUpdate: {
+            /** Excluded */
+            excluded?: boolean | null;
+            /** Exclusion Reason */
+            exclusion_reason?: string | null;
+            /** Kill Switch */
+            kill_switch?: boolean | null;
+            /** Notes */
+            notes?: string | null;
+            /** Paused */
+            paused?: boolean | null;
         };
         /**
          * ActionSummary
@@ -11244,6 +11780,143 @@ export interface components {
             /** Checkout Url */
             checkout_url: string;
         };
+        /** CommissionCreate */
+        CommissionCreate: {
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+            /** Use Case Id */
+            use_case_id?: string | null;
+        };
+        /** CommissionMetrics */
+        CommissionMetrics: {
+            /** Build Attempts */
+            build_attempts: number;
+            /** Build Seconds */
+            build_seconds?: number | null;
+            /** Cost Cents */
+            cost_cents: number;
+            /** Files Changed */
+            files_changed?: {
+                [key: string]: unknown;
+            } | null;
+            /** Finalized */
+            finalized: boolean;
+            /** Fork Seconds */
+            fork_seconds?: number | null;
+            /** Harvest Status */
+            harvest_status?: string | null;
+            /** Kit Id */
+            kit_id?: string | null;
+            /** Kit Version */
+            kit_version?: string | null;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "kit" | "scratch";
+            /** Modules Reused Count */
+            modules_reused_count: number;
+            /** New Modules */
+            new_modules?: string[] | null;
+            /** New Modules Count */
+            new_modules_count: number;
+            /** Phase Seconds */
+            phase_seconds: {
+                [key: string]: number;
+            };
+            /** Verification Attempts */
+            verification_attempts: number;
+        };
+        /** CommissionReason */
+        CommissionReason: {
+            /** Reason */
+            reason: string;
+        };
+        /** CommissionResponse */
+        CommissionResponse: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Artifacts */
+            artifacts?: {
+                [key: string]: unknown;
+            };
+            /** Attempts */
+            attempts: number;
+            /** Blocked Reason */
+            blocked_reason?: string | null;
+            /** Brief */
+            brief?: {
+                [key: string]: unknown;
+            };
+            /** Budget Cents */
+            budget_cents: number;
+            /** Build Dir */
+            build_dir?: string | null;
+            /** Cancel Requested */
+            cancel_requested: boolean;
+            /** Cost Cents */
+            cost_cents: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deployed Url */
+            deployed_url?: string | null;
+            /** Deployment Provider */
+            deployment_provider?: string | null;
+            /** Exit Code */
+            exit_code?: number | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Failure Reason */
+            failure_reason?: string | null;
+            /** Finished At */
+            finished_at?: string | null;
+            gate: components["schemas"]["GateStatus"];
+            /** Goal */
+            goal: string;
+            /** History */
+            history?: unknown[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /** Log Path */
+            log_path?: string | null;
+            /** Max Attempts */
+            max_attempts: number;
+            metrics: components["schemas"]["CommissionMetrics"];
+            /** Revoke Reason */
+            revoke_reason?: string | null;
+            /** Revoked At */
+            revoked_at?: string | null;
+            /** Started At */
+            started_at?: string | null;
+            /** State */
+            state: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Url Verified At */
+            url_verified_at?: string | null;
+            /** Use Case Id */
+            use_case_id?: string | null;
+            /** Verification */
+            verification?: {
+                [key: string]: unknown;
+            };
+            /** Verified At */
+            verified_at?: string | null;
+        };
         /**
          * ContactAgentAssignRequest
          * @description Request schema for assigning an AI agent to a contact conversation.
@@ -12038,6 +12711,79 @@ export interface components {
             /** Phone Number */
             phone_number: string;
         };
+        /** DemoEconomics */
+        DemoEconomics: {
+            /** Avg Build Seconds */
+            avg_build_seconds?: number | null;
+            /** Avg Files Changed */
+            avg_files_changed?: number | null;
+            /** Avg Modules Reused */
+            avg_modules_reused?: number | null;
+            /** Avg New Modules */
+            avg_new_modules?: number | null;
+            /** By Kit */
+            by_kit: components["schemas"]["DemoEconomicsKit"][];
+            /** Commissions */
+            commissions: number;
+            /** Cost Per Demo Cents */
+            cost_per_demo_cents?: number | null;
+            /** Demos Built */
+            demos_built: number;
+            /** Kit Reuse Rate */
+            kit_reuse_rate?: number | null;
+            /** Spend Cents */
+            spend_cents: number;
+            /** Trend */
+            trend: components["schemas"]["DemoEconomicsMonth"][];
+        };
+        /** DemoEconomicsKit */
+        DemoEconomicsKit: {
+            /** Avg Build Seconds */
+            avg_build_seconds?: number | null;
+            /** Avg Files Changed */
+            avg_files_changed?: number | null;
+            /** Avg Modules Reused */
+            avg_modules_reused?: number | null;
+            /** Avg New Modules */
+            avg_new_modules?: number | null;
+            /** Commissions */
+            commissions: number;
+            /** Cost Per Demo Cents */
+            cost_per_demo_cents?: number | null;
+            /** Demos Built */
+            demos_built: number;
+            /** Kit Id */
+            kit_id: string;
+            /** Kit Reuse Rate */
+            kit_reuse_rate?: number | null;
+            /** Kit Version */
+            kit_version?: string | null;
+            /** Spend Cents */
+            spend_cents: number;
+        };
+        /** DemoEconomicsMonth */
+        DemoEconomicsMonth: {
+            /** Avg Build Seconds */
+            avg_build_seconds?: number | null;
+            /** Avg Files Changed */
+            avg_files_changed?: number | null;
+            /** Avg Modules Reused */
+            avg_modules_reused?: number | null;
+            /** Avg New Modules */
+            avg_new_modules?: number | null;
+            /** Commissions */
+            commissions: number;
+            /** Cost Per Demo Cents */
+            cost_per_demo_cents?: number | null;
+            /** Demos Built */
+            demos_built: number;
+            /** Kit Reuse Rate */
+            kit_reuse_rate?: number | null;
+            /** Month */
+            month: string;
+            /** Spend Cents */
+            spend_cents: number;
+        };
         /**
          * DemoResponse
          * @description Response from demo request.
@@ -12056,6 +12802,15 @@ export interface components {
             /** Phone Number */
             phone_number: string;
         };
+        /** DeployResponse */
+        DeployResponse: {
+            commission: components["schemas"]["CommissionResponse"];
+            /**
+             * Passcode
+             * @description Demo access passcode; shown once, never stored in plaintext
+             */
+            passcode: string;
+        };
         /**
          * DiscountType
          * @description Discount type options.
@@ -12068,6 +12823,38 @@ export interface components {
          * @enum {string}
          */
         DiscoveryJobStatus: "pending" | "running" | "succeeded" | "failed" | "cancelled";
+        /** DiscoveryRunRequest */
+        DiscoveryRunRequest: {
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Fetch Form D
+             * @default true
+             */
+            fetch_form_d: boolean;
+            /**
+             * Limit
+             * @default 25
+             */
+            limit: number;
+            /** Queries */
+            queries: string[];
+            /** Start Date */
+            start_date?: string | null;
+        };
+        /** DiscoveryRunResponse */
+        DiscoveryRunResponse: {
+            /** Created */
+            created: number;
+            /** Evidence Added */
+            evidence_added: number;
+            /** Excluded */
+            excluded: number;
+            /** Matched */
+            matched: number;
+            /** Total */
+            total: number;
+        };
         /**
          * DiscoverySourceType
          * @description Where a lead discovery job pulls candidate prospects from.
@@ -12472,6 +13259,491 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** EnterpriseAccountDetail */
+        EnterpriseAccountDetail: {
+            /** Cik */
+            cik?: string | null;
+            /** Commissions */
+            commissions?: components["schemas"]["CommissionResponse"][];
+            /** Composite Score */
+            composite_score?: number | null;
+            /** Contact Id */
+            contact_id?: number | null;
+            /** Crd */
+            crd?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decision */
+            decision?: string | null;
+            /** Domain */
+            domain?: string | null;
+            /** Dossier */
+            dossier?: {
+                [key: string]: unknown;
+            };
+            /** Dossier Generated At */
+            dossier_generated_at?: string | null;
+            /** Dossier Model */
+            dossier_model?: string | null;
+            /** Evidence */
+            evidence?: {
+                [key: string]: components["schemas"]["EvidenceItem"][];
+            };
+            /** Excluded */
+            excluded: boolean;
+            /** Exclusion Reason */
+            exclusion_reason?: string | null;
+            /** Expected Contribution Cents */
+            expected_contribution_cents?: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Current Client */
+            is_current_client: boolean;
+            /** Is Restricted */
+            is_restricted: boolean;
+            /** Is Suppressed */
+            is_suppressed: boolean;
+            /** Kill Switch */
+            kill_switch: boolean;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes?: string | null;
+            /** Opportunity Id */
+            opportunity_id?: string | null;
+            /** Parent Account Id */
+            parent_account_id?: string | null;
+            /** Paused */
+            paused: boolean;
+            /** Profile */
+            profile?: {
+                [key: string]: unknown;
+            };
+            qualification?: components["schemas"]["QualificationResponse"] | null;
+            /** Qualification History */
+            qualification_history?: components["schemas"]["QualificationResponse"][];
+            /** Segment */
+            segment: string;
+            /** Source */
+            source: string;
+            /** Source Refs */
+            source_refs?: unknown[];
+            /** Spent Cents */
+            spent_cents: number;
+            /** Stakeholders */
+            stakeholders?: components["schemas"]["StakeholderItem"][];
+            /** Status */
+            status: string;
+            /** Timeline */
+            timeline?: components["schemas"]["TimelineEvent"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Use Cases */
+            use_cases?: components["schemas"]["UseCaseItem"][];
+            /** Website Url */
+            website_url?: string | null;
+        };
+        /** EnterpriseAccountListResponse */
+        EnterpriseAccountListResponse: {
+            /** Items */
+            items: components["schemas"]["EnterpriseAccountSummary"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** EnterpriseAccountSummary */
+        EnterpriseAccountSummary: {
+            /** Cik */
+            cik?: string | null;
+            /** Composite Score */
+            composite_score?: number | null;
+            /** Crd */
+            crd?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decision */
+            decision?: string | null;
+            /** Domain */
+            domain?: string | null;
+            /** Excluded */
+            excluded: boolean;
+            /** Exclusion Reason */
+            exclusion_reason?: string | null;
+            /** Expected Contribution Cents */
+            expected_contribution_cents?: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kill Switch */
+            kill_switch: boolean;
+            /** Name */
+            name: string;
+            /** Paused */
+            paused: boolean;
+            /** Segment */
+            segment: string;
+            /** Source */
+            source: string;
+            /** Spent Cents */
+            spent_cents: number;
+            /** Status */
+            status: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Website Url */
+            website_url?: string | null;
+        };
+        /** EnterpriseSender */
+        EnterpriseSender: {
+            /**
+             * Company Name
+             * @default Black Mountain
+             */
+            company_name: string;
+            /**
+             * From Email
+             * @default nolan@blackmountain.solutions
+             */
+            from_email: string;
+            /**
+             * From Name
+             * @default Nolan Grout
+             */
+            from_name: string;
+            /**
+             * Reply To
+             * @default nolan@blackmountain.solutions
+             */
+            reply_to: string | null;
+            /**
+             * Website
+             * @default https://blackmountain.solutions
+             */
+            website: string;
+        };
+        /** EnterpriseSenderUpdate */
+        EnterpriseSenderUpdate: {
+            /** Company Name */
+            company_name?: string | null;
+            /** From Email */
+            from_email?: string | null;
+            /** From Name */
+            from_name?: string | null;
+            /** Reply To */
+            reply_to?: string | null;
+            /** Website */
+            website?: string | null;
+        };
+        /** EnterpriseSettingsResponse */
+        EnterpriseSettingsResponse: {
+            /**
+             * Account Budget Cents
+             * @default 10000
+             */
+            account_budget_cents: number;
+            /**
+             * Allow Prospect Logo
+             * @default false
+             */
+            allow_prospect_logo: boolean;
+            /**
+             * Auto Deploy Verified
+             * @default false
+             */
+            auto_deploy_verified: boolean;
+            /**
+             * Brand Policy
+             * @default prospect_palette
+             * @enum {string}
+             */
+            brand_policy: "neutral" | "prospect_palette";
+            /** Build Root */
+            build_root?: string | null;
+            /**
+             * Build Timeout Minutes
+             * @default 720
+             */
+            build_timeout_minutes: number;
+            /**
+             * Commission Budget Cents
+             * @default 5000
+             */
+            commission_budget_cents: number;
+            /** Context Files */
+            context_files?: string[];
+            /** Current Client Domains */
+            current_client_domains?: string[];
+            /**
+             * Daily Send Cap
+             * @default 10
+             */
+            daily_send_cap: number;
+            /**
+             * Demo Ttl Days
+             * @default 30
+             */
+            demo_ttl_days: number;
+            /**
+             * Deploy Target
+             * @default vercel
+             * @enum {string}
+             */
+            deploy_target: "vercel" | "railway";
+            /**
+             * Enabled
+             * @default false
+             */
+            enabled: boolean;
+            /**
+             * Estimated Acquisition Cost Cents
+             * @default 150000
+             */
+            estimated_acquisition_cost_cents: number;
+            /**
+             * Estimated Build Cost Cents
+             * @default 2500
+             */
+            estimated_build_cost_cents: number;
+            /**
+             * Estimated Delivery Cost Cents
+             * @default 2000000
+             */
+            estimated_delivery_cost_cents: number;
+            /**
+             * Ezcoder Max Turns
+             * @default 200
+             */
+            ezcoder_max_turns: number;
+            /**
+             * Fork Timeout Seconds
+             * @default 900
+             */
+            fork_timeout_seconds: number;
+            /**
+             * Global Kill Switch
+             * @default false
+             */
+            global_kill_switch: boolean;
+            /**
+             * Goal Max Rounds Harvest
+             * @default 6
+             */
+            goal_max_rounds_harvest: number;
+            /**
+             * Goal Max Rounds V1
+             * @default 8
+             */
+            goal_max_rounds_v1: number;
+            /**
+             * Goal Max Rounds V2
+             * @default 6
+             */
+            goal_max_rounds_v2: number;
+            /** Goal Runner Path */
+            goal_runner_path?: string | null;
+            /** Goals Root */
+            goals_root?: string | null;
+            /**
+             * Harvest Enabled
+             * @default true
+             */
+            harvest_enabled: boolean;
+            /**
+             * Harvest Timeout Minutes
+             * @default 360
+             */
+            harvest_timeout_minutes: number;
+            /**
+             * Kill Switch
+             * @default false
+             */
+            kill_switch: boolean;
+            /**
+             * Kits Enabled
+             * @default true
+             */
+            kits_enabled: boolean;
+            /** Kits Root */
+            kits_root?: string | null;
+            /**
+             * Max Build Attempts
+             * @default 3
+             */
+            max_build_attempts: number;
+            /**
+             * Max Concurrent Builds
+             * @default 2
+             */
+            max_concurrent_builds: number;
+            /**
+             * Max Concurrent Builds Per Account
+             * @default 1
+             */
+            max_concurrent_builds_per_account: number;
+            /**
+             * Min Composite Score
+             * @default 55
+             */
+            min_composite_score: number;
+            /**
+             * Min Expected Contribution Cents
+             * @default 500000
+             */
+            min_expected_contribution_cents: number;
+            /**
+             * Monthly Budget Cents
+             * @default 50000
+             */
+            monthly_budget_cents: number;
+            /**
+             * Node Binary
+             * @default node
+             */
+            node_binary: string;
+            /**
+             * Npx Binary
+             * @default npx
+             */
+            npx_binary: string;
+            /**
+             * Outreach Live
+             * @default false
+             */
+            outreach_live: boolean;
+            /**
+             * Paused
+             * @default false
+             */
+            paused: boolean;
+            /**
+             * Pilot Account Cap
+             * @default 10
+             */
+            pilot_account_cap: number;
+            /** Postal Address */
+            postal_address?: string | null;
+            /** Railway Workspace */
+            railway_workspace?: string | null;
+            /** Reference Folders */
+            reference_folders?: string[];
+            /** Restricted Domains */
+            restricted_domains?: string[];
+            scoring_weights?: components["schemas"]["ScoringWeights"];
+            sender?: components["schemas"]["EnterpriseSender"];
+            /** Suppressed Domains */
+            suppressed_domains?: string[];
+            /**
+             * Target Contract Floor
+             * @default 50000
+             */
+            target_contract_floor: number;
+            /** Target Segments */
+            target_segments?: string[];
+            /** Test Recipient Allowlist */
+            test_recipient_allowlist?: string[];
+        };
+        /**
+         * EnterpriseSettingsUpdate
+         * @description Partial update; only provided fields change (validated against the full model).
+         */
+        EnterpriseSettingsUpdate: {
+            /** Account Budget Cents */
+            account_budget_cents?: number | null;
+            /** Allow Prospect Logo */
+            allow_prospect_logo?: boolean | null;
+            /** Auto Deploy Verified */
+            auto_deploy_verified?: boolean | null;
+            /** Brand Policy */
+            brand_policy?: ("neutral" | "prospect_palette") | null;
+            /** Build Timeout Minutes */
+            build_timeout_minutes?: number | null;
+            /** Commission Budget Cents */
+            commission_budget_cents?: number | null;
+            /** Current Client Domains */
+            current_client_domains?: string[] | null;
+            /** Daily Send Cap */
+            daily_send_cap?: number | null;
+            /** Demo Ttl Days */
+            demo_ttl_days?: number | null;
+            /** Deploy Target */
+            deploy_target?: ("vercel" | "railway") | null;
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Estimated Acquisition Cost Cents */
+            estimated_acquisition_cost_cents?: number | null;
+            /** Estimated Build Cost Cents */
+            estimated_build_cost_cents?: number | null;
+            /** Estimated Delivery Cost Cents */
+            estimated_delivery_cost_cents?: number | null;
+            /** Ezcoder Max Turns */
+            ezcoder_max_turns?: number | null;
+            /** Fork Timeout Seconds */
+            fork_timeout_seconds?: number | null;
+            /** Goal Max Rounds Harvest */
+            goal_max_rounds_harvest?: number | null;
+            /** Harvest Enabled */
+            harvest_enabled?: boolean | null;
+            /** Harvest Timeout Minutes */
+            harvest_timeout_minutes?: number | null;
+            /** Kill Switch */
+            kill_switch?: boolean | null;
+            /** Kits Enabled */
+            kits_enabled?: boolean | null;
+            /** Max Build Attempts */
+            max_build_attempts?: number | null;
+            /** Max Concurrent Builds */
+            max_concurrent_builds?: number | null;
+            /** Max Concurrent Builds Per Account */
+            max_concurrent_builds_per_account?: number | null;
+            /** Min Composite Score */
+            min_composite_score?: number | null;
+            /** Min Expected Contribution Cents */
+            min_expected_contribution_cents?: number | null;
+            /** Monthly Budget Cents */
+            monthly_budget_cents?: number | null;
+            /** Outreach Live */
+            outreach_live?: boolean | null;
+            /** Paused */
+            paused?: boolean | null;
+            /** Pilot Account Cap */
+            pilot_account_cap?: number | null;
+            /** Postal Address */
+            postal_address?: string | null;
+            /** Railway Workspace */
+            railway_workspace?: string | null;
+            /** Restricted Domains */
+            restricted_domains?: string[] | null;
+            scoring_weights?: components["schemas"]["ScoringWeights"] | null;
+            sender?: components["schemas"]["EnterpriseSenderUpdate"] | null;
+            /** Suppressed Domains */
+            suppressed_domains?: string[] | null;
+            /** Target Contract Floor */
+            target_contract_floor?: number | null;
+            /** Target Segments */
+            target_segments?: string[] | null;
+            /** Test Recipient Allowlist */
+            test_recipient_allowlist?: string[] | null;
+        };
         /**
          * EscalationRuleMandate
          * @description Rule that hands a buyer to a human instead of continuing autonomously.
@@ -12483,6 +13755,33 @@ export interface components {
             keywords?: string[];
             /** Label */
             label: string;
+        };
+        /** EvidenceItem */
+        EvidenceItem: {
+            /** Category */
+            category: string;
+            /** Claim */
+            claim: string;
+            /** Confidence */
+            confidence: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Excerpt */
+            excerpt?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Retrieved At */
+            retrieved_at?: string | null;
+            /** Source Url */
+            source_url?: string | null;
         };
         /**
          * FUBCampaignRequest
@@ -12643,6 +13942,34 @@ export interface components {
             /** Value */
             value?: string | number | boolean | string[] | number[] | null;
         };
+        /** FirstTouchRequest */
+        FirstTouchRequest: {
+            /**
+             * Stakeholder Id
+             * Format: uuid
+             */
+            stakeholder_id: string;
+            /**
+             * Use Ai
+             * @default true
+             */
+            use_ai: boolean;
+        };
+        /** FirstTouchResponse */
+        FirstTouchResponse: {
+            /** Body Text */
+            body_text?: string | null;
+            /** Draft Source */
+            draft_source?: string | null;
+            /** Pending Action Id */
+            pending_action_id?: string | null;
+            /** Reason */
+            reason?: string | null;
+            /** Status */
+            status: string;
+            /** Subject */
+            subject?: string | null;
+        };
         /**
          * FollowupGenerateRequest
          * @description Request for generating a follow-up message.
@@ -12791,6 +14118,30 @@ export interface components {
              */
             unsubscribed: number;
         };
+        /** FunnelEventResponse */
+        FunnelEventResponse: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Account Status */
+            account_status: string;
+            /** Amount */
+            amount?: number | null;
+            /** Event Type */
+            event_type: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+        };
         /** FunnelMetrics */
         FunnelMetrics: {
             /** Booked */
@@ -12840,6 +14191,69 @@ export interface components {
             sourced_to_meeting_rate?: number | null;
             /** Win Rate */
             win_rate?: number | null;
+        };
+        /** FunnelResponse */
+        FunnelResponse: {
+            /** Bottleneck */
+            bottleneck: {
+                [key: string]: unknown;
+            };
+            demo_economics: components["schemas"]["DemoEconomics"];
+            /** Filters */
+            filters: {
+                [key: string]: unknown;
+            };
+            /** Loss Reasons */
+            loss_reasons: {
+                [key: string]: number;
+            };
+            /** Meetings */
+            meetings: {
+                [key: string]: unknown;
+            };
+            /** Stages */
+            stages: components["schemas"]["FunnelStage"][];
+            /** Total Cost Cents */
+            total_cost_cents: number;
+            /** Value */
+            value: {
+                [key: string]: number;
+            };
+            /**
+             * Workspace Id
+             * Format: uuid
+             */
+            workspace_id: string;
+        };
+        /** FunnelStage */
+        FunnelStage: {
+            /** Conversion From Previous */
+            conversion_from_previous?: number | null;
+            /** Cost Cents */
+            cost_cents: number;
+            /** Count */
+            count: number;
+            /** Denominator */
+            denominator?: number | null;
+            /** Event */
+            event: string;
+            /** Median Hours From Previous */
+            median_hours_from_previous?: number | null;
+            /** Numerator */
+            numerator?: number | null;
+            /** Stage */
+            stage: string;
+        };
+        /** GateStatus */
+        GateStatus: {
+            /** Complete */
+            complete: boolean;
+            /** Failures */
+            failures?: string[];
+            /** Missing */
+            missing?: string[];
+            /** Passed */
+            passed: boolean;
         };
         /**
          * GenerateSuggestionsRequest
@@ -13075,6 +14489,14 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * HostedVerificationRequest
+         * @description Independent browser proof; passcodes never travel through this endpoint.
+         */
+        HostedVerificationRequest: {
+            /** Evidence */
+            evidence: string;
         };
         /** HourBucket */
         HourBucket: {
@@ -13515,6 +14937,73 @@ export interface components {
             value_proposition?: string | null;
         };
         /**
+         * ImportAccountRow
+         * @description One ``pilot_accounts.json`` row (unknown keys are kept and ignored).
+         */
+        ImportAccountRow: {
+            /** Cik */
+            cik?: (string | number)[] | string | number | null;
+            /** Crd */
+            crd?: string | number | null;
+            /** Evidence */
+            evidence?: components["schemas"]["ImportEvidence"][];
+            /** Excluded Reason */
+            excluded_reason?: string | null;
+            /** Hq */
+            hq?: string | null;
+            /** Id */
+            id?: string | null;
+            /** Likely Operational Pain */
+            likely_operational_pain?: string | null;
+            /** Name */
+            name: string;
+            /** Rank */
+            rank?: number | null;
+            /** Segment */
+            segment?: string | null;
+            /** Verification Status */
+            verification_status?: string | null;
+            /** Website */
+            website?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** ImportAccountsRequest */
+        ImportAccountsRequest: {
+            /** Accounts */
+            accounts: components["schemas"]["ImportAccountRow"][];
+        };
+        /** ImportAccountsResponse */
+        ImportAccountsResponse: {
+            /** Accounts */
+            accounts: components["schemas"]["ImportedAccount"][];
+            /** Created */
+            created: number;
+            /** Evidence Added */
+            evidence_added: number;
+            /** Excluded */
+            excluded: number;
+            /** Matched */
+            matched: number;
+            /** Total */
+            total: number;
+        };
+        /** ImportEvidence */
+        ImportEvidence: {
+            /** Category */
+            category?: string | null;
+            /** Claim */
+            claim: string;
+            /** Confidence */
+            confidence?: string | number | null;
+            /** Kind */
+            kind?: string | null;
+            /** Retrieved At */
+            retrieved_at?: string | null;
+            /** Source Url */
+            source_url?: string | null;
+        };
+        /**
          * ImportLeadsRequest
          * @description Request schema for importing leads as contacts.
          */
@@ -13587,6 +15076,26 @@ export interface components {
             successful: number;
             /** Total Rows */
             total_rows: number;
+        };
+        /** ImportedAccount */
+        ImportedAccount: {
+            /** Created */
+            created: boolean;
+            /** Evidence Added */
+            evidence_added: number;
+            /** Excluded */
+            excluded: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Matched By */
+            matched_by?: string | null;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
         };
         /**
          * ImprovementSuggestionListResponse
@@ -14181,6 +15690,132 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** KomendlyEventOut */
+        KomendlyEventOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Call Id */
+            call_id: string | null;
+            /** Delivery */
+            delivery?: ("sms" | "email") | null;
+            /** Detail */
+            detail: string | null;
+            /** Email */
+            email: string | null;
+            /** External Id */
+            external_id: string | null;
+            /** Id */
+            id: number;
+            /** Sms Phone */
+            sms_phone?: string | null;
+            /** Type */
+            type: string;
+        };
+        /** KomendlyEventsResponse */
+        KomendlyEventsResponse: {
+            /** Events */
+            events: components["schemas"]["KomendlyEventOut"][];
+            /** Next */
+            next: number;
+        };
+        /** KomendlyLeadIn */
+        KomendlyLeadIn: {
+            /** Business Name */
+            business_name: string;
+            /** City */
+            city?: string | null;
+            /** Email */
+            email?: string | null;
+            /** External Id */
+            external_id: string;
+            /** Gift Url */
+            gift_url?: string | null;
+            /** Niche */
+            niche?: string | null;
+            /** Phone */
+            phone: string;
+            /**
+             * Reason
+             * @default cold
+             * @enum {string}
+             */
+            reason: "cold" | "callback_requested";
+            /** Timezone */
+            timezone?: string | null;
+            /** Website */
+            website?: string | null;
+        };
+        /** KomendlyLeadResult */
+        KomendlyLeadResult: {
+            /** Accepted */
+            accepted: boolean;
+            /** External Id */
+            external_id: string;
+            /** Reason */
+            reason: string;
+        };
+        /** KomendlyLeadsRequest */
+        KomendlyLeadsRequest: {
+            /** Leads */
+            leads: components["schemas"]["KomendlyLeadIn"][];
+        };
+        /** KomendlyLeadsResponse */
+        KomendlyLeadsResponse: {
+            /** Results */
+            results: components["schemas"]["KomendlyLeadResult"][];
+        };
+        /** KomendlyOkResponse */
+        KomendlyOkResponse: {
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
+        /** KomendlySmsError */
+        KomendlySmsError: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "sms_disabled" | "not_requested" | "opted_out" | "limit" | "send_failed";
+        };
+        /** KomendlySmsRequest */
+        KomendlySmsRequest: {
+            /** Body */
+            body: string;
+            /** External Id */
+            external_id: string;
+            /** To */
+            to: string;
+        };
+        /** KomendlySmsResponse */
+        KomendlySmsResponse: {
+            /** Message Id */
+            message_id?: string | null;
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
+        /** KomendlySuppressRequest */
+        KomendlySuppressRequest: {
+            /** Email */
+            email?: string | null;
+            /** External Id */
+            external_id?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "unsubscribe" | "complaint" | "bounce" | "customer" | "manual";
+        };
         /**
          * LeadDiscoveryJobResponse
          * @description Response for a discovery job.
@@ -14674,6 +16309,15 @@ export interface components {
         LiveCallsResponse: {
             /** Items */
             items: components["schemas"]["LiveCallResponse"][];
+        };
+        /** LossRequest */
+        LossRequest: {
+            /** Note */
+            note?: string | null;
+            /** Reason */
+            reason: string;
+            /** Stage */
+            stage?: string | null;
         };
         /**
          * MarkConversationRead
@@ -18432,6 +20076,60 @@ export interface components {
              */
             skip_agent_assignment: boolean;
         };
+        /** QualificationOverride */
+        QualificationOverride: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "qualified" | "disqualified" | "needs_review";
+            /** Reason */
+            reason: string;
+        };
+        /** QualificationResponse */
+        QualificationResponse: {
+            /** Acquisition Cost Cents */
+            acquisition_cost_cents: number;
+            /** Composite Score */
+            composite_score: number;
+            /** Contract Value High */
+            contract_value_high?: number | null;
+            /** Contract Value Low */
+            contract_value_low?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decision */
+            decision: string;
+            /** Delivery Cost Cents */
+            delivery_cost_cents: number;
+            /** Dimensions */
+            dimensions?: {
+                [key: string]: unknown;
+            };
+            /** Expected Contribution Cents */
+            expected_contribution_cents: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Overridden By Id */
+            overridden_by_id?: number | null;
+            /** Override Note */
+            override_note?: string | null;
+            /** Reasons */
+            reasons?: unknown[];
+            /**
+             * Version
+             * @default 1
+             */
+            version: number;
+            /** Win Probability */
+            win_probability: number;
+        };
         /**
          * QualificationSignalDetail
          * @description Detail for a single BANT qualification signal.
@@ -18512,6 +20210,19 @@ export interface components {
             response_rate: number;
             /** Success */
             success: boolean;
+        };
+        /** QualifyRequest */
+        QualifyRequest: {
+            /**
+             * Refresh Dossier
+             * @default true
+             */
+            refresh_dossier: boolean;
+            /**
+             * Use Ai
+             * @default true
+             */
+            use_ai: boolean;
         };
         /**
          * QuietHoursMandate
@@ -19170,6 +20881,14 @@ export interface components {
              */
             total_reviews: number;
         };
+        /** ResearchRequest */
+        ResearchRequest: {
+            /**
+             * Use Ai
+             * @default true
+             */
+            use_ai: boolean;
+        };
         /**
          * RetryActionRequest
          * @description Retry a failed action, optionally moving a booking to a new slot.
@@ -19802,6 +21521,73 @@ export interface components {
             /** Total Runs */
             total_runs: number;
         };
+        /** SalesStageRequest */
+        SalesStageRequest: {
+            /** Amount */
+            amount?: number | null;
+            /** Note */
+            note?: string | null;
+            /** Occurred At */
+            occurred_at?: string | null;
+            /** Opportunity Id */
+            opportunity_id?: string | null;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "positive_reply" | "meeting_booked" | "meeting_held" | "proposal" | "signed" | "invoiced" | "collected";
+        };
+        /**
+         * ScoringWeights
+         * @description Relative weight of each qualification dimension (operator-adjustable).
+         */
+        ScoringWeights: {
+            /**
+             * Authority
+             * @default 1
+             */
+            authority: number;
+            /**
+             * Budget Evidence
+             * @default 1.2
+             */
+            budget_evidence: number;
+            /**
+             * Delivery Feasibility
+             * @default 1.1
+             */
+            delivery_feasibility: number;
+            /**
+             * Operational Complexity
+             * @default 1
+             */
+            operational_complexity: number;
+            /**
+             * Procurement Friction
+             * @default 0.8
+             */
+            procurement_friction: number;
+            /**
+             * Reachability
+             * @default 0.9
+             */
+            reachability: number;
+            /**
+             * Tech Fit
+             * @default 0.6
+             */
+            tech_fit: number;
+            /**
+             * Urgency
+             * @default 0.8
+             */
+            urgency: number;
+            /**
+             * Value
+             * @default 1.3
+             */
+            value: number;
+        };
         /**
          * SearchPhoneNumbersRequest
          * @description Search phone numbers request.
@@ -19925,6 +21711,19 @@ export interface components {
             is_dynamic?: boolean | null;
             /** Name */
             name?: string | null;
+        };
+        /**
+         * SelectUseCaseRequest
+         * @description Pin ``use_case_id`` manually, or omit it to (re)run the selector.
+         */
+        SelectUseCaseRequest: {
+            /**
+             * Use Ai
+             * @default true
+             */
+            use_ai: boolean;
+            /** Use Case Id */
+            use_case_id?: string | null;
         };
         /**
          * SelectWinnerRequest
@@ -20158,6 +21957,70 @@ export interface components {
             name: string;
             /** Running */
             running: boolean;
+        };
+        /** StakeholderItem */
+        StakeholderItem: {
+            /** Confidence */
+            confidence: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Likely Objections */
+            likely_objections?: unknown[];
+            /** Name */
+            name: string;
+            /** Prospect Id */
+            prospect_id?: string | null;
+            /** Role */
+            role: string;
+            /** Source Url */
+            source_url?: string | null;
+            /** Title */
+            title?: string | null;
+        };
+        /**
+         * StakeholderUpdate
+         * @description Operator-entered contact details. ``email: null`` unlinks the email.
+         */
+        StakeholderUpdate: {
+            /** Email */
+            email?: string | null;
+            /** Role */
+            role?: ("buyer" | "champion" | "user" | "security" | "procurement" | "executive" | "unknown") | null;
+        };
+        /** StakeholderUpdateResponse */
+        StakeholderUpdateResponse: {
+            /** Confidence */
+            confidence: number;
+            /**
+             * Created Prospect
+             * @default false
+             */
+            created_prospect: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Likely Objections */
+            likely_objections?: unknown[];
+            /** Name */
+            name: string;
+            /** Prospect Id */
+            prospect_id?: string | null;
+            /** Role */
+            role: string;
+            /** Source Url */
+            source_url?: string | null;
+            /**
+             * Suppressed
+             * @default false
+             */
+            suppressed: boolean;
+            /** Title */
+            title?: string | null;
         };
         /** StepMetrics */
         StepMetrics: {
@@ -20420,6 +22283,34 @@ export interface components {
             /** Sort Order */
             sort_order?: number | null;
         };
+        /** TimelineEvent */
+        TimelineEvent: {
+            /** Amount */
+            amount?: number | null;
+            /** Commission Id */
+            commission_id?: string | null;
+            /**
+             * Cost Cents
+             * @default 0
+             */
+            cost_cents: number;
+            /** Event Type */
+            event_type: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Payload */
+            payload?: {
+                [key: string]: unknown;
+            };
+        };
         /**
          * TimelineItem
          * @description A unified timeline item.
@@ -20649,6 +22540,42 @@ export interface components {
          * @enum {string}
          */
         UrgencyType: "limited_time" | "limited_quantity" | "expiring";
+        /** UseCaseItem */
+        UseCaseItem: {
+            /** Annual Value High */
+            annual_value_high: number;
+            /** Annual Value Low */
+            annual_value_low: number;
+            /** Assumptions */
+            assumptions?: unknown[];
+            /** Feasibility */
+            feasibility: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            /** Personas */
+            personas?: unknown[];
+            /** Problem */
+            problem: string;
+            /** Score */
+            score: number;
+            /** Selected */
+            selected: boolean;
+            /** Title */
+            title: string;
+            /** Unknowns */
+            unknowns?: unknown[];
+            /** Value Equation */
+            value_equation?: {
+                [key: string]: unknown;
+            };
+            /** Workflows */
+            workflows?: unknown[];
+        };
         /**
          * UserCreate
          * @description Schema for creating a user.
@@ -20797,6 +22724,24 @@ export interface components {
             variant_id: string;
             /** Variant Name */
             variant_name: string;
+        };
+        /** VerificationCheckRequest */
+        VerificationCheckRequest: {
+            /** Artifacts */
+            artifacts?: string[];
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "functional" | "visual" | "domain" | "security";
+            /** Item */
+            item: string;
+            /** Note */
+            note?: string | null;
+            /** Passed */
+            passed: boolean;
+            /** Verifier */
+            verifier: string;
         };
         /**
          * VerifyCalcomResponse
@@ -21884,6 +23829,163 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvitationAcceptResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_events_api_v1_komendly_bridge_events_get: {
+        parameters: {
+            query?: {
+                after?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KomendlyEventsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_leads_api_v1_komendly_bridge_leads_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KomendlyLeadsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KomendlyLeadsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_sms_api_v1_komendly_bridge_sms_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KomendlySmsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KomendlySmsResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KomendlySmsError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KomendlySmsError"];
+                };
+            };
+        };
+    };
+    post_suppress_api_v1_komendly_bridge_suppress_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KomendlySuppressRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KomendlyOkResponse"];
                 };
             };
             /** @description Validation Error */
@@ -34025,6 +36127,852 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProposalDraftResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_accounts_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                segment?: string | null;
+                status?: string | null;
+                excluded?: boolean | null;
+                sort?: "expected_contribution" | "composite_score" | "name" | "created_at";
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnterpriseAccountListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_pilot_accounts_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportAccountsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportAccountsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_account_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnterpriseAccountDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_account_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnterpriseAccountDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_account_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__commissions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CommissionCreate"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_account_lost_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__loss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FunnelEventResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    override_account_qualification_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__qualification_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QualificationOverride"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    qualify_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__qualify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["QualifyRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    research_account_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__research_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ResearchRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnterpriseAccountDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_sales_stage_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__sales_stage_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalesStageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FunnelEventResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    select_account_use_case_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__select_use_case_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SelectUseCaseRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UseCaseItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_stakeholder_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__stakeholders__stakeholder_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                account_id: string;
+                stakeholder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StakeholderUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StakeholderUpdateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                commission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                commission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionReason"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deploy_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__deploy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                commission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeployResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    queue_commission_outreach_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__outreach_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                commission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FirstTouchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirstTouchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                commission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                commission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionReason"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_verification_check_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__verification_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                commission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerificationCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_hosted_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__verify_hosted_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                commission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostedVerificationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_discovery_api_v1_workspaces__workspace_id__revenue_engine_enterprise_discovery_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscoveryRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveryRunResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_enterprise_funnel_api_v1_workspaces__workspace_id__revenue_engine_enterprise_funnel_get: {
+        parameters: {
+            query?: {
+                segment?: string | null;
+                use_case?: string | null;
+                cohort?: string | null;
+                since?: string | null;
+                until?: string | null;
+                min_sample?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FunnelResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_enterprise_settings_api_v1_workspaces__workspace_id__revenue_engine_enterprise_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnterpriseSettingsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_enterprise_settings_api_v1_workspaces__workspace_id__revenue_engine_enterprise_settings_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnterpriseSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnterpriseSettingsResponse"];
                 };
             };
             /** @description Validation Error */

@@ -34,7 +34,7 @@ from app.core.request_id import sanitize_request_id
 from app.core.telemetry import configure_tracing, instrument_app
 from app.db.redis import close_redis
 from app.db.session import engine
-from app.services.ai.openai_credentials import is_openai_configured
+from app.services.ai.openai_credentials import is_openai_configured, is_text_ai_configured
 from app.websockets.call_supervisor import router as call_supervisor_router
 from app.websockets.voice_bridge import router as voice_bridge_router
 from app.websockets.voice_test import router as voice_test_router
@@ -272,6 +272,10 @@ def _validate_startup_config() -> None:
     # Check required API keys
     if not is_openai_configured():
         log.warning("missing_openai_credential", severity="critical")
+    if not is_text_ai_configured():
+        log.warning(
+            "missing_text_ai_credential", severity="critical", provider=settings.ai_provider
+        )
 
     if not settings.telnyx_api_key:
         log.warning("missing_telnyx_api_key", severity="critical")

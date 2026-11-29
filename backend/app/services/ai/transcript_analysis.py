@@ -10,7 +10,10 @@ from openai import AsyncOpenAI
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 
 from app.services.ai.model_config import DEFAULTS, Selection
-from app.services.ai.openai_credentials import create_openai_client
+from app.services.ai.openai_credentials import (
+    create_openai_client,
+    has_workspace_openai_scope,
+)
 from app.services.ai.structured_output import generate_structured
 
 _SYSTEM_PROMPT = (
@@ -65,6 +68,8 @@ _client: AsyncOpenAI | None = None
 
 def _get_client() -> AsyncOpenAI:
     global _client
+    if has_workspace_openai_scope():
+        return create_openai_client()
     if _client is None:
         _client = create_openai_client()
     return _client

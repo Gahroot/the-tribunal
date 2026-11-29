@@ -12,6 +12,7 @@ Usage:
     result = await executor.execute("check_availability", {"start_date": "2024-01-15"})
 """
 
+import asyncio
 import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -61,6 +62,11 @@ def _format_time_12h(time_24h: str) -> str:
         return formatted
     except ValueError:
         return time_24h
+
+
+VOICEMAIL_HANGUP_DELAY_S = 8.0
+OUTCOME_HANGUP_DELAY_S = 12.0
+_HANGUP_TASKS: set[asyncio.Task[None]] = set()
 
 
 class VoiceToolExecutor(BaseToolExecutor):
@@ -233,6 +239,9 @@ class VoiceToolExecutor(BaseToolExecutor):
                 preferred_callback_time=arguments.get("preferred_callback_time"),
                 message=arguments.get("message"),
             )
+
+        if function_name == "record_gift_interest":
+            return await self._execute_record_gift_interest(arguments)
 
         if function_name == "collect_payment":
             return await self._execute_collect_payment(
@@ -1204,6 +1213,58 @@ class VoiceToolExecutor(BaseToolExecutor):
                 "about anyone else."
             ),
         }
+
+    async def _execute_record_gift_interest(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        """Record a Komendly free-ads call outcome (bridge event; opt-out stops calls)."""
+        if not self.call_control_id:
+            return {"success": False, "error": "No active call"}
+        if "record_gift_interest" not in (getattr(self.agent, "enabled_tools", None) or []):
+            return {"success": False, "error": "Tool not enabled for this agent"}
+        from app.db.session import AsyncSessionLocal
+        from app.services.komendly.bridge import record_gift_interest
+
+        outcome = str(arguments.get("outcome") or "")
+        if outcome == "voicemail_left":
+            self._schedule_komendly_hangup(VOICEMAIL_HANGUP_DELAY_S)
+            return {
+                "success": True,
+                "message": "Voicemail noted. Finish your sentence; the call ends.",
+            }
+        async with AsyncSessionLocal() as db:
+            result = await record_gift_interest(
+                db,
+                call_control_id=self.call_control_id,
+                outcome=outcome,
+                email=arguments.get("email"),
+                notes=arguments.get("notes"),
+                delivery=arguments.get("delivery"),
+                sms_phone=arguments.get("sms_phone"),
+            )
+        if result.get("success") and outcome != "human_handoff":
+            # Outcome recorded = conversation over; don't let the call drag on.
+            self._schedule_komendly_hangup(OUTCOME_HANGUP_DELAY_S)
+        return result
+
+    def _schedule_komendly_hangup(self, delay_s: float) -> None:
+        """Hang up after the agent's closing line has had time to play."""
+        call_control_id = self.call_control_id
+        if not call_control_id:
+            return
+
+        async def _hangup() -> None:
+            await asyncio.sleep(delay_s)
+            from app.core.config import settings as app_settings
+            from app.services.telephony.telnyx_voice import TelnyxVoiceService
+
+            voice = TelnyxVoiceService(app_settings.telnyx_api_key)
+            try:
+                await voice.hangup_call(call_control_id)
+            finally:
+                await voice.close()
+
+        task = asyncio.create_task(_hangup())
+        _HANGUP_TASKS.add(task)
+        task.add_done_callback(_HANGUP_TASKS.discard)
 
     async def _execute_take_message(
         self,

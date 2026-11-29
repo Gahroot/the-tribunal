@@ -34,6 +34,7 @@ from app.api.v1 import (
     integrations,
     invitations,
     knowledge_documents,
+    komendly_bridge,
     message_templates,
     message_tests,
     model_configs,
@@ -349,4 +350,10 @@ api_router.include_router(
     fub_integration.workspace_router,
     prefix="/workspaces/{workspace_id}/realtor",
     tags=["Follow Up Boss"],
+)
+# Komendly voice bridge (bearer token, fixed workspace; Kly is the only caller)
+api_router.include_router(
+    komendly_bridge.router,
+    prefix="/komendly-bridge",
+    tags=["Komendly Bridge"],
 )

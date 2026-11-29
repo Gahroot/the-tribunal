@@ -224,9 +224,9 @@ class TelnyxVoiceService:
         log: Any,
     ) -> None:
         """Best-effort research isolated from the queued call's transaction."""
-        from app.core.config import settings
         from app.models.agent import Agent
         from app.models.workspace import Workspace
+        from app.services.ai.openai_credentials import is_text_ai_configured
         from app.services.ai.outbound_brief import build_outbound_brief
 
         try:
@@ -252,7 +252,7 @@ class TelnyxVoiceService:
                         timezone=(workspace.settings or {}).get("timezone", "America/New_York")
                         if workspace
                         else "America/New_York",
-                        xai_api_key=settings.xai_api_key,
+                        public_research=is_text_ai_configured(),
                     )
         except DBAPIError as exc:
             if exc.connection_invalidated:

@@ -42,6 +42,7 @@ from app.services.campaigns.voice_recovery import (
     retry_slot,
 )
 from app.services.idempotency import derive_outbound_key
+from app.services.komendly import bridge as komendly_bridge
 from app.services.rate_limiting.opt_out_manager import OptOutManager
 from app.services.telephony.telnyx_voice import TelnyxVoiceService
 from app.workers.base import WorkerRegistry
@@ -203,7 +204,7 @@ class VoiceCampaignWorker(BaseCampaignWorker):
                         hour=contact_best_hour(campaign, entry.contact, best_hour),
                     )
 
-    async def _process_pending_calls(
+    async def _process_pending_calls(  # noqa: PLR0912, PLR0915 - sequential dial guards
         self,
         campaign: Campaign,
         voice_service: TelnyxVoiceService,
@@ -214,6 +215,12 @@ class VoiceCampaignWorker(BaseCampaignWorker):
         available_slots = self._get_available_call_slots(campaign)
         if available_slots <= 0:
             log.debug("Rate limit reached for this minute")
+            return
+
+        # Komendly-only hook: kill switch, breaker and caps before any dial.
+        komendly = komendly_bridge.is_komendly_workspace(campaign.workspace_id)
+        if komendly and (block := await komendly_bridge.campaign_capacity(db, campaign)):
+            log.info("komendly_dialing_blocked", reason=block)
             return
 
         provider = campaign.voice_agent.voice_provider if campaign.voice_agent else "openai"
@@ -289,6 +296,15 @@ class VoiceCampaignWorker(BaseCampaignWorker):
                     campaign_contact.next_follow_up_at = due
                     continue
 
+            from_number = campaign.from_phone_number
+            if komendly:
+                picked = await komendly_bridge.pre_call_check(
+                    db, campaign, campaign_contact, contact
+                )
+                if picked is None:
+                    continue
+                from_number = picked
+
             try:
                 # Stable per-(campaign_contact, attempt) key so a crash
                 # between the Message row insert and Telnyx /calls POST
@@ -307,7 +323,7 @@ class VoiceCampaignWorker(BaseCampaignWorker):
                 # Initiate call
                 message = await voice_service.initiate_call(
                     to_number=contact.phone_number,
-                    from_number=campaign.from_phone_number,
+                    from_number=from_number,
                     connection_id=connection_id,
                     webhook_url=webhook_url,
                     db=db,
@@ -321,7 +337,20 @@ class VoiceCampaignWorker(BaseCampaignWorker):
 
                 if not self._record_started_call(campaign, campaign_contact, message):
                     log.warning("voice_campaign_dial_failed", reason=campaign_contact.last_error)
+                    if komendly:
+                        await komendly_bridge.record_call_failure(
+                            db, campaign.workspace_id, f"dial:{campaign_contact.last_error}"
+                        )
                     break
+                if komendly:
+                    await komendly_bridge.record_call_event(
+                        db,
+                        campaign,
+                        campaign_contact,
+                        "call_started",
+                        call_id=getattr(message, "provider_message_id", None),
+                        detail=from_number,
+                    )
 
                 # Track rate limiting
                 self._track_call_made(str(campaign.id))
@@ -346,6 +375,10 @@ class VoiceCampaignWorker(BaseCampaignWorker):
                 campaign.error_count += 1
                 campaign.last_error = str(e)
                 campaign.last_error_at = datetime.now(UTC)
+                if komendly:
+                    await komendly_bridge.record_call_failure(
+                        db, campaign.workspace_id, f"dial_exception:{type(e).__name__}"
+                    )
 
     @staticmethod
     def _record_started_call(campaign: Campaign, entry: CampaignContact, message: Any) -> bool:

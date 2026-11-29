@@ -161,6 +161,12 @@ def _stub_side_effects(monkeypatch: pytest.MonkeyPatch) -> dict[str, MagicMock]:
     monkeypatch.setattr(handlers, "build_confirmation_body", build_confirmation_body)
     stubs["build_confirmation_body"] = build_confirmation_body
 
+    # Enterprise funnel attribution opens its own session; it is covered by its
+    # own test below and must not consume the shared fake session's results.
+    record_enterprise_booking = AsyncMock()
+    monkeypatch.setattr(handlers, "_record_enterprise_booking", record_enterprise_booking)
+    stubs["record_enterprise_booking"] = record_enterprise_booking
+
     return stubs
 
 
@@ -1114,3 +1120,47 @@ def test_confirmation_template_does_not_duplicate_reply_instructions() -> None:
     body = build_confirmation_body(contact, appointment, None, agent)
 
     assert body == "Hi Test. Reply C to confirm / R to reschedule."
+
+
+async def test_enterprise_booking_hook_never_blocks_booking_flow(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A failing funnel write is logged and swallowed; it never raises into the handler."""
+    from app.services.revenue_engine.enterprise import funnel
+
+    async def _boom(*_args: Any, **_kwargs: Any) -> None:
+        raise RuntimeError("funnel down")
+
+    monkeypatch.setattr(funnel, "record_calcom_booking", _boom)
+    _patch_session_local(monkeypatch, _make_db([]))
+    log = _make_log()
+    await handlers._record_enterprise_booking(
+        "uid-1", [{"email": "a@example.com"}, "bad"], datetime.now(UTC), log
+    )
+    log.exception.assert_called_once_with("enterprise_meeting_booked_failed")
+
+
+async def test_enterprise_booking_hook_commits_attributed_booking(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.services.revenue_engine.enterprise import funnel
+
+    seen: dict[str, Any] = {}
+
+    async def _record(_db: Any, **kwargs: Any) -> MagicMock:
+        seen.update(kwargs)
+        return MagicMock(id="evt-1")
+
+    monkeypatch.setattr(funnel, "record_calcom_booking", _record)
+    db = _make_db([])
+    _patch_session_local(monkeypatch, db)
+    log = _make_log()
+    when = datetime.now(UTC)
+    await handlers._record_enterprise_booking("uid-2", [{"email": "b@example.com"}], when, log)
+    assert seen == {
+        "booking_uid": "uid-2",
+        "attendee_emails": ["b@example.com"],
+        "scheduled_at": when,
+    }
+    db.commit.assert_awaited_once()
+    log.info.assert_called_once_with("enterprise_meeting_booked", event_id="evt-1")

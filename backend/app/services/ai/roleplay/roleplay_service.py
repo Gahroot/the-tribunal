@@ -25,7 +25,11 @@ from app.models.roleplay import (
 )
 from app.services.ai.message_context_builder import get_workspace_timezone
 from app.services.ai.model_config import resolve_model
-from app.services.ai.openai_credentials import get_workspace_openai_bearer_token
+from app.services.ai.openai_credentials import (
+    OpenAICredentialError,
+    client_for_credentials,
+    resolve_text_credentials,
+)
 from app.services.ai.roleplay.agent_responder import (
     AgentGenerationError,
     build_agent_system_prompt,
@@ -212,10 +216,11 @@ class RoleplayService:
         return agent
 
     async def _client(self, workspace_id: uuid.UUID) -> AsyncOpenAI:
-        token = await get_workspace_openai_bearer_token(self.db, workspace_id)
-        if not token:
-            raise ValidationError("No OpenAI credential is configured for this workspace")
-        return AsyncOpenAI(api_key=token)
+        try:
+            context = await resolve_text_credentials(self.db, workspace_id)
+        except OpenAICredentialError as exc:
+            raise ValidationError("No AI credential is configured for this workspace") from exc
+        return client_for_credentials(context)
 
     async def create_run(
         self,

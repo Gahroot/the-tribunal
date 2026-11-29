@@ -32,7 +32,7 @@ from app.schemas.conversation import (
     PaginatedConversations,
     PaginatedInbox,
 )
-from app.services.ai.openai_credentials import get_openai_bearer_token
+from app.services.ai.openai_credentials import is_text_ai_configured
 from app.services.ai.text_response_generator import generate_followup_message
 from app.services.campaigns.conversation_syncer import CampaignConversationSyncer
 from app.services.conversations.conversation_filters import human_reply_needed_filters
@@ -509,8 +509,7 @@ class ConversationService:
         """Generate a follow-up message preview (does not send)."""
         conversation = await self._get_conversation(conversation_id, workspace_id)
 
-        openai_key = get_openai_bearer_token()
-        if not openai_key:
+        if not is_text_ai_configured():
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="AI service not configured",
@@ -519,7 +518,6 @@ class ConversationService:
         message = await generate_followup_message(
             conversation=conversation,
             db=self.db,
-            openai_api_key=openai_key,
             custom_instructions=custom_instructions,
         )
 
@@ -546,8 +544,7 @@ class ConversationService:
 
         message_body = message
         if not message_body:
-            openai_key = get_openai_bearer_token()
-            if not openai_key:
+            if not is_text_ai_configured():
                 raise HTTPException(
                     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                     detail="AI service not configured",
@@ -556,7 +553,6 @@ class ConversationService:
             message_body = await generate_followup_message(
                 conversation=conversation,
                 db=self.db,
-                openai_api_key=openai_key,
                 custom_instructions=custom_instructions,
             )
 

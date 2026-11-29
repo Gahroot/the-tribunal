@@ -4,6 +4,7 @@ import asyncio
 import re
 import uuid
 from datetime import datetime, timedelta
+from typing import Any
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -15,6 +16,11 @@ from app.models.contact import Contact
 from app.services.ai.contact_timeline import read_contact_timeline
 
 logger = structlog.get_logger()
+
+# Pre-dial latency budget; research is best-effort and skipped on timeout.
+_PUBLIC_HOOK_TIMEOUT_SECONDS = 5.0
+# Only used on the API-key path; the Codex route forces its own text model.
+_PUBLIC_HOOK_MODEL = "gpt-5.4-mini"
 
 
 def _line(value: str | None, limit: int = 220) -> str:
@@ -53,15 +59,19 @@ def _callback_hook(memory: str, timezone: str, occurred_at: datetime | None) -> 
     return None
 
 
-async def _public_hook(company: str, api_key: str) -> str | None:
-    """Look up only a public organization name, never CRM notes or personal data."""
-    from openai import AsyncOpenAI
+async def _public_hook(company: str) -> str | None:
+    """Look up only a public organization name, never CRM notes or personal data.
 
-    client = AsyncOpenAI(api_key=api_key, base_url="https://api.x.ai/v1", timeout=4.0)
+    Runs on the shared text client (ChatGPT/Codex subscription) with web search;
+    a hook is kept only when the answer carries a URL citation.
+    """
+    from app.services.ai.openai_credentials import create_openai_client
+
+    client = create_openai_client()
     try:
         response = await asyncio.wait_for(
             client.responses.create(
-                model="grok-4.7",
+                model=_PUBLIC_HOOK_MODEL,
                 input=[
                     {
                         "role": "system",
@@ -74,15 +84,26 @@ async def _public_hook(company: str, api_key: str) -> str | None:
                     {"role": "user", "content": f"Organization: {_line(company, 100)}"},
                 ],
                 tools=[{"type": "web_search"}],
-                extra_body={"include": ["no_inline_citations"]},
             ),
-            timeout=5.0,
+            timeout=_PUBLIC_HOOK_TIMEOUT_SECONDS,
         )
         text = _line(response.output_text, 180)
-        citations = (response.model_extra or {}).get("citations")
-        return text if citations and text and text.upper() != "NONE" else None
+        return text if _has_url_citation(response) and text and text.upper() != "NONE" else None
     finally:
         await client.close()
+
+
+def _has_url_citation(response: Any) -> bool:
+    output = response.model_dump().get("output") or []
+    return any(
+        annotation.get("type") == "url_citation"
+        for item in output
+        if isinstance(item, dict) and item.get("type") == "message"
+        for part in item.get("content") or []
+        if isinstance(part, dict)
+        for annotation in part.get("annotations") or []
+        if isinstance(annotation, dict)
+    )
 
 
 async def build_outbound_brief(
@@ -91,7 +112,7 @@ async def build_outbound_brief(
     workspace_id: uuid.UUID,
     contact_id: int,
     timezone: str = "America/New_York",
-    xai_api_key: str = "",
+    public_research: bool = False,
 ) -> str | None:
     """Compose at most three short lines, scoped to the dialed contact's workspace."""
     contact = (
@@ -152,9 +173,9 @@ async def build_outbound_brief(
                 public_subject = host
         except ValueError:
             pass  # Invalid URLs are not sent to a third party.
-    if xai_api_key and public_subject and len(lines) < 3:
+    if public_research and public_subject and len(lines) < 3:
         try:
-            hook = await _public_hook(public_subject, xai_api_key)
+            hook = await _public_hook(public_subject)
             if hook:
                 lines.append(f"Public business hook (verify before saying): {hook}")
         except Exception as exc:  # noqa: BLE001 - a search outage must not block dialing

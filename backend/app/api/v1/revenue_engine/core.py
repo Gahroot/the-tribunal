@@ -49,6 +49,7 @@ ENGINE_WORKERS = (
     "revenue_reply_worker",
     "revenue_deal_worker",
     "revenue_optimization_worker",
+    "enterprise_commission_worker",
 )
 
 

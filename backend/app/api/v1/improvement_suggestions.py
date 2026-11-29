@@ -23,6 +23,7 @@ from app.schemas.improvement_suggestion import (
     ImprovementSuggestionResponse,
     RejectSuggestionRequest,
 )
+from app.services.ai.openai_credentials import workspace_openai_scope
 from app.services.ai.prompt_improvement_service import PromptImprovementService
 
 router = APIRouter()
@@ -376,16 +377,16 @@ async def generate_suggestions_for_agent(
 
     service = PromptImprovementService()
 
-    # Analyze performance
-    analysis = await service.analyze_performance(db, active_version)
-
-    # Generate variations
-    variations = await service.generate_variations(
-        active_version,
-        analysis,
-        num_variations=body.num_suggestions,
-        selection=await service._selection(db, active_version),
-    )
+    # Analyze and generate on the workspace's own OpenAI integration when present.
+    selection = await service._selection(db, active_version)
+    async with workspace_openai_scope(db, workspace_id):
+        analysis = await service.analyze_performance(db, active_version)
+        variations = await service.generate_variations(
+            active_version,
+            analysis,
+            num_variations=body.num_suggestions,
+            selection=selection,
+        )
 
     # Create suggestions
     suggestions: list[ImprovementSuggestionResponse] = []

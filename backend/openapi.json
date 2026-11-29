@@ -291,6 +291,72 @@
         "title": "APIKeyResponse",
         "type": "object"
       },
+      "AccountUpdate": {
+        "additionalProperties": false,
+        "description": "Operator controls. ``excluded`` true suppresses the account (with a reason).",
+        "properties": {
+          "excluded": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excluded"
+          },
+          "exclusion_reason": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exclusion Reason"
+          },
+          "kill_switch": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kill Switch"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 5000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "paused": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paused"
+          }
+        },
+        "title": "AccountUpdate",
+        "type": "object"
+      },
       "ActionSummary": {
         "description": "Summary of a tool action taken by the assistant.",
         "properties": {
@@ -8736,6 +8802,460 @@
         "title": "CheckoutResponse",
         "type": "object"
       },
+      "CommissionCreate": {
+        "properties": {
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key"
+          },
+          "use_case_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Use Case Id"
+          }
+        },
+        "title": "CommissionCreate",
+        "type": "object"
+      },
+      "CommissionMetrics": {
+        "properties": {
+          "build_attempts": {
+            "title": "Build Attempts",
+            "type": "integer"
+          },
+          "build_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Seconds"
+          },
+          "cost_cents": {
+            "title": "Cost Cents",
+            "type": "integer"
+          },
+          "files_changed": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Files Changed"
+          },
+          "finalized": {
+            "title": "Finalized",
+            "type": "boolean"
+          },
+          "fork_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fork Seconds"
+          },
+          "harvest_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Harvest Status"
+          },
+          "kit_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kit Id"
+          },
+          "kit_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kit Version"
+          },
+          "mode": {
+            "enum": [
+              "kit",
+              "scratch"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "modules_reused_count": {
+            "title": "Modules Reused Count",
+            "type": "integer"
+          },
+          "new_modules": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Modules"
+          },
+          "new_modules_count": {
+            "title": "New Modules Count",
+            "type": "integer"
+          },
+          "phase_seconds": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Phase Seconds",
+            "type": "object"
+          },
+          "verification_attempts": {
+            "title": "Verification Attempts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode",
+          "modules_reused_count",
+          "new_modules_count",
+          "phase_seconds",
+          "build_attempts",
+          "verification_attempts",
+          "cost_cents",
+          "finalized"
+        ],
+        "title": "CommissionMetrics",
+        "type": "object"
+      },
+      "CommissionReason": {
+        "properties": {
+          "reason": {
+            "maxLength": 255,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "CommissionReason",
+        "type": "object"
+      },
+      "CommissionResponse": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "artifacts": {
+            "additionalProperties": true,
+            "title": "Artifacts",
+            "type": "object"
+          },
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "blocked_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked Reason"
+          },
+          "brief": {
+            "additionalProperties": true,
+            "title": "Brief",
+            "type": "object"
+          },
+          "budget_cents": {
+            "title": "Budget Cents",
+            "type": "integer"
+          },
+          "build_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Dir"
+          },
+          "cancel_requested": {
+            "title": "Cancel Requested",
+            "type": "boolean"
+          },
+          "cost_cents": {
+            "title": "Cost Cents",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "deployed_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deployed Url"
+          },
+          "deployment_provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deployment Provider"
+          },
+          "exit_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exit Code"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "gate": {
+            "$ref": "#/components/schemas/GateStatus"
+          },
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "history": {
+            "items": {},
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "log_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log Path"
+          },
+          "max_attempts": {
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/CommissionMetrics"
+          },
+          "revoke_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoke Reason"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "url_verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url Verified At"
+          },
+          "use_case_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Use Case Id"
+          },
+          "verification": {
+            "additionalProperties": true,
+            "title": "Verification",
+            "type": "object"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "metrics",
+          "id",
+          "account_id",
+          "idempotency_key",
+          "state",
+          "attempts",
+          "max_attempts",
+          "budget_cents",
+          "cost_cents",
+          "goal",
+          "cancel_requested",
+          "gate",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CommissionResponse",
+        "type": "object"
+      },
       "ContactAgentAssignRequest": {
         "description": "Request schema for assigning an AI agent to a contact conversation.",
         "properties": {
@@ -11051,6 +11571,310 @@
         "title": "DemoCallRequest",
         "type": "object"
       },
+      "DemoEconomics": {
+        "properties": {
+          "avg_build_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Build Seconds"
+          },
+          "avg_files_changed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Files Changed"
+          },
+          "avg_modules_reused": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Modules Reused"
+          },
+          "avg_new_modules": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg New Modules"
+          },
+          "by_kit": {
+            "items": {
+              "$ref": "#/components/schemas/DemoEconomicsKit"
+            },
+            "title": "By Kit",
+            "type": "array"
+          },
+          "commissions": {
+            "title": "Commissions",
+            "type": "integer"
+          },
+          "cost_per_demo_cents": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Demo Cents"
+          },
+          "demos_built": {
+            "title": "Demos Built",
+            "type": "integer"
+          },
+          "kit_reuse_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kit Reuse Rate"
+          },
+          "spend_cents": {
+            "title": "Spend Cents",
+            "type": "integer"
+          },
+          "trend": {
+            "items": {
+              "$ref": "#/components/schemas/DemoEconomicsMonth"
+            },
+            "title": "Trend",
+            "type": "array"
+          }
+        },
+        "required": [
+          "commissions",
+          "demos_built",
+          "spend_cents",
+          "by_kit",
+          "trend"
+        ],
+        "title": "DemoEconomics",
+        "type": "object"
+      },
+      "DemoEconomicsKit": {
+        "properties": {
+          "avg_build_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Build Seconds"
+          },
+          "avg_files_changed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Files Changed"
+          },
+          "avg_modules_reused": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Modules Reused"
+          },
+          "avg_new_modules": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg New Modules"
+          },
+          "commissions": {
+            "title": "Commissions",
+            "type": "integer"
+          },
+          "cost_per_demo_cents": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Demo Cents"
+          },
+          "demos_built": {
+            "title": "Demos Built",
+            "type": "integer"
+          },
+          "kit_id": {
+            "title": "Kit Id",
+            "type": "string"
+          },
+          "kit_reuse_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kit Reuse Rate"
+          },
+          "kit_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kit Version"
+          },
+          "spend_cents": {
+            "title": "Spend Cents",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "commissions",
+          "demos_built",
+          "spend_cents",
+          "kit_id"
+        ],
+        "title": "DemoEconomicsKit",
+        "type": "object"
+      },
+      "DemoEconomicsMonth": {
+        "properties": {
+          "avg_build_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Build Seconds"
+          },
+          "avg_files_changed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Files Changed"
+          },
+          "avg_modules_reused": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Modules Reused"
+          },
+          "avg_new_modules": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg New Modules"
+          },
+          "commissions": {
+            "title": "Commissions",
+            "type": "integer"
+          },
+          "cost_per_demo_cents": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Demo Cents"
+          },
+          "demos_built": {
+            "title": "Demos Built",
+            "type": "integer"
+          },
+          "kit_reuse_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kit Reuse Rate"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "spend_cents": {
+            "title": "Spend Cents",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "commissions",
+          "demos_built",
+          "spend_cents",
+          "month"
+        ],
+        "title": "DemoEconomicsMonth",
+        "type": "object"
+      },
       "DemoResponse": {
         "description": "Response from demo request.",
         "properties": {
@@ -11084,6 +11908,24 @@
         "title": "DemoTextRequest",
         "type": "object"
       },
+      "DeployResponse": {
+        "properties": {
+          "commission": {
+            "$ref": "#/components/schemas/CommissionResponse"
+          },
+          "passcode": {
+            "description": "Demo access passcode; shown once, never stored in plaintext",
+            "title": "Passcode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commission",
+          "passcode"
+        ],
+        "title": "DeployResponse",
+        "type": "object"
+      },
       "DiscountType": {
         "description": "Discount type options.",
         "enum": [
@@ -11105,6 +11947,93 @@
         ],
         "title": "DiscoveryJobStatus",
         "type": "string"
+      },
+      "DiscoveryRunRequest": {
+        "properties": {
+          "end_date": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "fetch_form_d": {
+            "default": true,
+            "title": "Fetch Form D",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 25,
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "queries": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Queries",
+            "type": "array"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          }
+        },
+        "required": [
+          "queries"
+        ],
+        "title": "DiscoveryRunRequest",
+        "type": "object"
+      },
+      "DiscoveryRunResponse": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "evidence_added": {
+            "title": "Evidence Added",
+            "type": "integer"
+          },
+          "excluded": {
+            "title": "Excluded",
+            "type": "integer"
+          },
+          "matched": {
+            "title": "Matched",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "created",
+          "matched",
+          "excluded",
+          "evidence_added"
+        ],
+        "title": "DiscoveryRunResponse",
+        "type": "object"
       },
       "DiscoverySourceType": {
         "description": "Where a lead discovery job pulls candidate prospects from.",
@@ -12107,6 +13036,1410 @@
         "title": "EnrollResponse",
         "type": "object"
       },
+      "EnterpriseAccountDetail": {
+        "properties": {
+          "cik": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cik"
+          },
+          "commissions": {
+            "items": {
+              "$ref": "#/components/schemas/CommissionResponse"
+            },
+            "title": "Commissions",
+            "type": "array"
+          },
+          "composite_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Composite Score"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Id"
+          },
+          "crd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crd"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "dossier": {
+            "additionalProperties": true,
+            "title": "Dossier",
+            "type": "object"
+          },
+          "dossier_generated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dossier Generated At"
+          },
+          "dossier_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dossier Model"
+          },
+          "evidence": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/EvidenceItem"
+              },
+              "type": "array"
+            },
+            "title": "Evidence",
+            "type": "object"
+          },
+          "excluded": {
+            "title": "Excluded",
+            "type": "boolean"
+          },
+          "exclusion_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exclusion Reason"
+          },
+          "expected_contribution_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Contribution Cents"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_current_client": {
+            "title": "Is Current Client",
+            "type": "boolean"
+          },
+          "is_restricted": {
+            "title": "Is Restricted",
+            "type": "boolean"
+          },
+          "is_suppressed": {
+            "title": "Is Suppressed",
+            "type": "boolean"
+          },
+          "kill_switch": {
+            "title": "Kill Switch",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "opportunity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opportunity Id"
+          },
+          "parent_account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Account Id"
+          },
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "profile": {
+            "additionalProperties": true,
+            "title": "Profile",
+            "type": "object"
+          },
+          "qualification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QualificationResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "qualification_history": {
+            "items": {
+              "$ref": "#/components/schemas/QualificationResponse"
+            },
+            "title": "Qualification History",
+            "type": "array"
+          },
+          "segment": {
+            "title": "Segment",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "source_refs": {
+            "items": {},
+            "title": "Source Refs",
+            "type": "array"
+          },
+          "spent_cents": {
+            "title": "Spent Cents",
+            "type": "integer"
+          },
+          "stakeholders": {
+            "items": {
+              "$ref": "#/components/schemas/StakeholderItem"
+            },
+            "title": "Stakeholders",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineEvent"
+            },
+            "title": "Timeline",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "use_cases": {
+            "items": {
+              "$ref": "#/components/schemas/UseCaseItem"
+            },
+            "title": "Use Cases",
+            "type": "array"
+          },
+          "website_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website Url"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "segment",
+          "status",
+          "source",
+          "excluded",
+          "paused",
+          "kill_switch",
+          "spent_cents",
+          "created_at",
+          "updated_at",
+          "is_current_client",
+          "is_restricted",
+          "is_suppressed"
+        ],
+        "title": "EnterpriseAccountDetail",
+        "type": "object"
+      },
+      "EnterpriseAccountListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EnterpriseAccountSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "EnterpriseAccountListResponse",
+        "type": "object"
+      },
+      "EnterpriseAccountSummary": {
+        "properties": {
+          "cik": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cik"
+          },
+          "composite_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Composite Score"
+          },
+          "crd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crd"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "excluded": {
+            "title": "Excluded",
+            "type": "boolean"
+          },
+          "exclusion_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exclusion Reason"
+          },
+          "expected_contribution_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Contribution Cents"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kill_switch": {
+            "title": "Kill Switch",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "segment": {
+            "title": "Segment",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "spent_cents": {
+            "title": "Spent Cents",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "website_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website Url"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "segment",
+          "status",
+          "source",
+          "excluded",
+          "paused",
+          "kill_switch",
+          "spent_cents",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "EnterpriseAccountSummary",
+        "type": "object"
+      },
+      "EnterpriseSender": {
+        "properties": {
+          "company_name": {
+            "default": "Black Mountain",
+            "title": "Company Name",
+            "type": "string"
+          },
+          "from_email": {
+            "default": "nolan@blackmountain.solutions",
+            "title": "From Email",
+            "type": "string"
+          },
+          "from_name": {
+            "default": "Nolan Grout",
+            "title": "From Name",
+            "type": "string"
+          },
+          "reply_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "nolan@blackmountain.solutions",
+            "title": "Reply To"
+          },
+          "website": {
+            "default": "https://blackmountain.solutions",
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "title": "EnterpriseSender",
+        "type": "object"
+      },
+      "EnterpriseSenderUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "company_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name"
+          },
+          "from_email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Email"
+          },
+          "from_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Name"
+          },
+          "reply_to": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply To"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "title": "EnterpriseSenderUpdate",
+        "type": "object"
+      },
+      "EnterpriseSettingsResponse": {
+        "properties": {
+          "account_budget_cents": {
+            "default": 10000,
+            "minimum": 0.0,
+            "title": "Account Budget Cents",
+            "type": "integer"
+          },
+          "allow_prospect_logo": {
+            "default": false,
+            "title": "Allow Prospect Logo",
+            "type": "boolean"
+          },
+          "auto_deploy_verified": {
+            "default": false,
+            "title": "Auto Deploy Verified",
+            "type": "boolean"
+          },
+          "brand_policy": {
+            "default": "prospect_palette",
+            "enum": [
+              "neutral",
+              "prospect_palette"
+            ],
+            "title": "Brand Policy",
+            "type": "string"
+          },
+          "build_root": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Root"
+          },
+          "build_timeout_minutes": {
+            "default": 720,
+            "maximum": 2880.0,
+            "minimum": 1.0,
+            "title": "Build Timeout Minutes",
+            "type": "integer"
+          },
+          "commission_budget_cents": {
+            "default": 5000,
+            "minimum": 0.0,
+            "title": "Commission Budget Cents",
+            "type": "integer"
+          },
+          "context_files": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Context Files",
+            "type": "array"
+          },
+          "current_client_domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Current Client Domains",
+            "type": "array"
+          },
+          "daily_send_cap": {
+            "default": 10,
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Daily Send Cap",
+            "type": "integer"
+          },
+          "demo_ttl_days": {
+            "default": 30,
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Demo Ttl Days",
+            "type": "integer"
+          },
+          "deploy_target": {
+            "default": "vercel",
+            "enum": [
+              "vercel",
+              "railway"
+            ],
+            "title": "Deploy Target",
+            "type": "string"
+          },
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "estimated_acquisition_cost_cents": {
+            "default": 150000,
+            "minimum": 0.0,
+            "title": "Estimated Acquisition Cost Cents",
+            "type": "integer"
+          },
+          "estimated_build_cost_cents": {
+            "default": 2500,
+            "minimum": 0.0,
+            "title": "Estimated Build Cost Cents",
+            "type": "integer"
+          },
+          "estimated_delivery_cost_cents": {
+            "default": 2000000,
+            "minimum": 0.0,
+            "title": "Estimated Delivery Cost Cents",
+            "type": "integer"
+          },
+          "ezcoder_max_turns": {
+            "default": 200,
+            "maximum": 5000.0,
+            "minimum": 1.0,
+            "title": "Ezcoder Max Turns",
+            "type": "integer"
+          },
+          "fork_timeout_seconds": {
+            "default": 900,
+            "maximum": 7200.0,
+            "minimum": 10.0,
+            "title": "Fork Timeout Seconds",
+            "type": "integer"
+          },
+          "global_kill_switch": {
+            "default": false,
+            "title": "Global Kill Switch",
+            "type": "boolean"
+          },
+          "goal_max_rounds_harvest": {
+            "default": 6,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Goal Max Rounds Harvest",
+            "type": "integer"
+          },
+          "goal_max_rounds_v1": {
+            "default": 8,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Goal Max Rounds V1",
+            "type": "integer"
+          },
+          "goal_max_rounds_v2": {
+            "default": 6,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Goal Max Rounds V2",
+            "type": "integer"
+          },
+          "goal_runner_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Runner Path"
+          },
+          "goals_root": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goals Root"
+          },
+          "harvest_enabled": {
+            "default": true,
+            "title": "Harvest Enabled",
+            "type": "boolean"
+          },
+          "harvest_timeout_minutes": {
+            "default": 360,
+            "maximum": 2880.0,
+            "minimum": 1.0,
+            "title": "Harvest Timeout Minutes",
+            "type": "integer"
+          },
+          "kill_switch": {
+            "default": false,
+            "title": "Kill Switch",
+            "type": "boolean"
+          },
+          "kits_enabled": {
+            "default": true,
+            "title": "Kits Enabled",
+            "type": "boolean"
+          },
+          "kits_root": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kits Root"
+          },
+          "max_build_attempts": {
+            "default": 3,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Max Build Attempts",
+            "type": "integer"
+          },
+          "max_concurrent_builds": {
+            "default": 2,
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Max Concurrent Builds",
+            "type": "integer"
+          },
+          "max_concurrent_builds_per_account": {
+            "default": 1,
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Max Concurrent Builds Per Account",
+            "type": "integer"
+          },
+          "min_composite_score": {
+            "default": 55,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Min Composite Score",
+            "type": "number"
+          },
+          "min_expected_contribution_cents": {
+            "default": 500000,
+            "minimum": 0.0,
+            "title": "Min Expected Contribution Cents",
+            "type": "integer"
+          },
+          "monthly_budget_cents": {
+            "default": 50000,
+            "minimum": 0.0,
+            "title": "Monthly Budget Cents",
+            "type": "integer"
+          },
+          "node_binary": {
+            "default": "node",
+            "title": "Node Binary",
+            "type": "string"
+          },
+          "npx_binary": {
+            "default": "npx",
+            "title": "Npx Binary",
+            "type": "string"
+          },
+          "outreach_live": {
+            "default": false,
+            "title": "Outreach Live",
+            "type": "boolean"
+          },
+          "paused": {
+            "default": false,
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "pilot_account_cap": {
+            "default": 10,
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Pilot Account Cap",
+            "type": "integer"
+          },
+          "postal_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postal Address"
+          },
+          "railway_workspace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Railway Workspace"
+          },
+          "reference_folders": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reference Folders",
+            "type": "array"
+          },
+          "restricted_domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Restricted Domains",
+            "type": "array"
+          },
+          "scoring_weights": {
+            "$ref": "#/components/schemas/ScoringWeights"
+          },
+          "sender": {
+            "$ref": "#/components/schemas/EnterpriseSender"
+          },
+          "suppressed_domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suppressed Domains",
+            "type": "array"
+          },
+          "target_contract_floor": {
+            "default": 50000,
+            "minimum": 0.0,
+            "title": "Target Contract Floor",
+            "type": "number"
+          },
+          "target_segments": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Target Segments",
+            "type": "array"
+          },
+          "test_recipient_allowlist": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Test Recipient Allowlist",
+            "type": "array"
+          }
+        },
+        "title": "EnterpriseSettingsResponse",
+        "type": "object"
+      },
+      "EnterpriseSettingsUpdate": {
+        "additionalProperties": false,
+        "description": "Partial update; only provided fields change (validated against the full model).",
+        "properties": {
+          "account_budget_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Budget Cents"
+          },
+          "allow_prospect_logo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allow Prospect Logo"
+          },
+          "auto_deploy_verified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Deploy Verified"
+          },
+          "brand_policy": {
+            "anyOf": [
+              {
+                "enum": [
+                  "neutral",
+                  "prospect_palette"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Policy"
+          },
+          "build_timeout_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Timeout Minutes"
+          },
+          "commission_budget_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commission Budget Cents"
+          },
+          "current_client_domains": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Client Domains"
+          },
+          "daily_send_cap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Send Cap"
+          },
+          "demo_ttl_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demo Ttl Days"
+          },
+          "deploy_target": {
+            "anyOf": [
+              {
+                "enum": [
+                  "vercel",
+                  "railway"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deploy Target"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "estimated_acquisition_cost_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Acquisition Cost Cents"
+          },
+          "estimated_build_cost_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Build Cost Cents"
+          },
+          "estimated_delivery_cost_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Delivery Cost Cents"
+          },
+          "ezcoder_max_turns": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ezcoder Max Turns"
+          },
+          "fork_timeout_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fork Timeout Seconds"
+          },
+          "goal_max_rounds_harvest": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Max Rounds Harvest"
+          },
+          "harvest_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Harvest Enabled"
+          },
+          "harvest_timeout_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Harvest Timeout Minutes"
+          },
+          "kill_switch": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kill Switch"
+          },
+          "kits_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kits Enabled"
+          },
+          "max_build_attempts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Build Attempts"
+          },
+          "max_concurrent_builds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Concurrent Builds"
+          },
+          "max_concurrent_builds_per_account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Concurrent Builds Per Account"
+          },
+          "min_composite_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Composite Score"
+          },
+          "min_expected_contribution_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Expected Contribution Cents"
+          },
+          "monthly_budget_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Budget Cents"
+          },
+          "outreach_live": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outreach Live"
+          },
+          "paused": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paused"
+          },
+          "pilot_account_cap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pilot Account Cap"
+          },
+          "postal_address": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postal Address"
+          },
+          "railway_workspace": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Railway Workspace"
+          },
+          "restricted_domains": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restricted Domains"
+          },
+          "scoring_weights": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoringWeights"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sender": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnterpriseSenderUpdate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suppressed_domains": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suppressed Domains"
+          },
+          "target_contract_floor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Contract Floor"
+          },
+          "target_segments": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Segments"
+          },
+          "test_recipient_allowlist": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Recipient Allowlist"
+          }
+        },
+        "title": "EnterpriseSettingsUpdate",
+        "type": "object"
+      },
       "EscalationRuleMandate": {
         "description": "Rule that hands a buyer to a human instead of continuing autonomously.",
         "properties": {
@@ -12135,6 +14468,80 @@
           "label"
         ],
         "title": "EscalationRuleMandate",
+        "type": "object"
+      },
+      "EvidenceItem": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "claim": {
+            "title": "Claim",
+            "type": "string"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "category",
+          "claim",
+          "confidence",
+          "created_at"
+        ],
+        "title": "EvidenceItem",
         "type": "object"
       },
       "FUBCampaignRequest": {
@@ -12550,6 +14957,94 @@
         "title": "FilterRule",
         "type": "object"
       },
+      "FirstTouchRequest": {
+        "properties": {
+          "stakeholder_id": {
+            "format": "uuid",
+            "title": "Stakeholder Id",
+            "type": "string"
+          },
+          "use_ai": {
+            "default": true,
+            "title": "Use Ai",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stakeholder_id"
+        ],
+        "title": "FirstTouchRequest",
+        "type": "object"
+      },
+      "FirstTouchResponse": {
+        "properties": {
+          "body_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Text"
+          },
+          "draft_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Source"
+          },
+          "pending_action_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Action Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "FirstTouchResponse",
+        "type": "object"
+      },
       "FollowupGenerateRequest": {
         "description": "Request for generating a follow-up message.",
         "properties": {
@@ -12827,6 +15322,53 @@
         "title": "FunnelCounts",
         "type": "object"
       },
+      "FunnelEventResponse": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "account_status": {
+            "title": "Account Status",
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "event_type",
+          "account_id",
+          "occurred_at",
+          "account_status"
+        ],
+        "title": "FunnelEventResponse",
+        "type": "object"
+      },
       "FunnelMetrics": {
         "properties": {
           "booked": {
@@ -13006,6 +15548,175 @@
           }
         },
         "title": "FunnelRates",
+        "type": "object"
+      },
+      "FunnelResponse": {
+        "properties": {
+          "bottleneck": {
+            "additionalProperties": true,
+            "title": "Bottleneck",
+            "type": "object"
+          },
+          "demo_economics": {
+            "$ref": "#/components/schemas/DemoEconomics"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "title": "Filters",
+            "type": "object"
+          },
+          "loss_reasons": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Loss Reasons",
+            "type": "object"
+          },
+          "meetings": {
+            "additionalProperties": true,
+            "title": "Meetings",
+            "type": "object"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/FunnelStage"
+            },
+            "title": "Stages",
+            "type": "array"
+          },
+          "total_cost_cents": {
+            "title": "Total Cost Cents",
+            "type": "integer"
+          },
+          "value": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Value",
+            "type": "object"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "demo_economics",
+          "workspace_id",
+          "filters",
+          "stages",
+          "meetings",
+          "value",
+          "total_cost_cents",
+          "loss_reasons",
+          "bottleneck"
+        ],
+        "title": "FunnelResponse",
+        "type": "object"
+      },
+      "FunnelStage": {
+        "properties": {
+          "conversion_from_previous": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversion From Previous"
+          },
+          "cost_cents": {
+            "title": "Cost Cents",
+            "type": "integer"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "denominator": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denominator"
+          },
+          "event": {
+            "title": "Event",
+            "type": "string"
+          },
+          "median_hours_from_previous": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Hours From Previous"
+          },
+          "numerator": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numerator"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage",
+          "event",
+          "count",
+          "cost_cents"
+        ],
+        "title": "FunnelStage",
+        "type": "object"
+      },
+      "GateStatus": {
+        "properties": {
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "failures": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Failures",
+            "type": "array"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "passed",
+          "complete"
+        ],
+        "title": "GateStatus",
         "type": "object"
       },
       "GenerateSuggestionsRequest": {
@@ -13569,6 +16280,22 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HostedVerificationRequest": {
+        "description": "Independent browser proof; passcodes never travel through this endpoint.",
+        "properties": {
+          "evidence": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Evidence",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence"
+        ],
+        "title": "HostedVerificationRequest",
         "type": "object"
       },
       "HourBucket": {
@@ -14664,6 +17391,293 @@
         "title": "IcpUpdate",
         "type": "object"
       },
+      "ImportAccountRow": {
+        "additionalProperties": true,
+        "description": "One ``pilot_accounts.json`` row (unknown keys are kept and ignored).",
+        "properties": {
+          "cik": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cik"
+          },
+          "crd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crd"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/ImportEvidence"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "excluded_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excluded Reason"
+          },
+          "hq": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hq"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "likely_operational_pain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Likely Operational Pain"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "segment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment"
+          },
+          "verification_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Status"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ImportAccountRow",
+        "type": "object"
+      },
+      "ImportAccountsRequest": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/ImportAccountRow"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Accounts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "accounts"
+        ],
+        "title": "ImportAccountsRequest",
+        "type": "object"
+      },
+      "ImportAccountsResponse": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/ImportedAccount"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "evidence_added": {
+            "title": "Evidence Added",
+            "type": "integer"
+          },
+          "excluded": {
+            "title": "Excluded",
+            "type": "integer"
+          },
+          "matched": {
+            "title": "Matched",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "created",
+          "matched",
+          "excluded",
+          "evidence_added",
+          "accounts"
+        ],
+        "title": "ImportAccountsResponse",
+        "type": "object"
+      },
+      "ImportEvidence": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "claim": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Claim",
+            "type": "string"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          }
+        },
+        "required": [
+          "claim"
+        ],
+        "title": "ImportEvidence",
+        "type": "object"
+      },
       "ImportLeadsRequest": {
         "description": "Request schema for importing leads as contacts.",
         "properties": {
@@ -14786,6 +17800,56 @@
           "created_contacts"
         ],
         "title": "ImportResult",
+        "type": "object"
+      },
+      "ImportedAccount": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "boolean"
+          },
+          "evidence_added": {
+            "title": "Evidence Added",
+            "type": "integer"
+          },
+          "excluded": {
+            "title": "Excluded",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "matched_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched By"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created",
+          "evidence_added",
+          "status",
+          "excluded"
+        ],
+        "title": "ImportedAccount",
         "type": "object"
       },
       "ImprovementSuggestionListResponse": {
@@ -16108,6 +19172,425 @@
           }
         },
         "title": "KnowledgeDocumentUpdate",
+        "type": "object"
+      },
+      "KomendlyEventOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "call_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Call Id"
+          },
+          "delivery": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sms",
+                  "email"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "sms_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sms Phone"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "external_id",
+          "type",
+          "email",
+          "detail",
+          "call_id",
+          "at"
+        ],
+        "title": "KomendlyEventOut",
+        "type": "object"
+      },
+      "KomendlyEventsResponse": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/KomendlyEventOut"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "next": {
+            "title": "Next",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "events",
+          "next"
+        ],
+        "title": "KomendlyEventsResponse",
+        "type": "object"
+      },
+      "KomendlyLeadIn": {
+        "properties": {
+          "business_name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Business Name",
+            "type": "string"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "external_id": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "External Id",
+            "type": "string"
+          },
+          "gift_url": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gift Url"
+          },
+          "niche": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Niche"
+          },
+          "phone": {
+            "maxLength": 40,
+            "title": "Phone",
+            "type": "string"
+          },
+          "reason": {
+            "default": "cold",
+            "enum": [
+              "cold",
+              "callback_requested"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "external_id",
+          "business_name",
+          "phone"
+        ],
+        "title": "KomendlyLeadIn",
+        "type": "object"
+      },
+      "KomendlyLeadResult": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "external_id": {
+            "title": "External Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "external_id",
+          "accepted",
+          "reason"
+        ],
+        "title": "KomendlyLeadResult",
+        "type": "object"
+      },
+      "KomendlyLeadsRequest": {
+        "properties": {
+          "leads": {
+            "items": {
+              "$ref": "#/components/schemas/KomendlyLeadIn"
+            },
+            "maxItems": 50,
+            "title": "Leads",
+            "type": "array"
+          }
+        },
+        "required": [
+          "leads"
+        ],
+        "title": "KomendlyLeadsRequest",
+        "type": "object"
+      },
+      "KomendlyLeadsResponse": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/KomendlyLeadResult"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "KomendlyLeadsResponse",
+        "type": "object"
+      },
+      "KomendlyOkResponse": {
+        "properties": {
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "title": "KomendlyOkResponse",
+        "type": "object"
+      },
+      "KomendlySmsError": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "sms_disabled",
+              "not_requested",
+              "opted_out",
+              "limit",
+              "send_failed"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "KomendlySmsError",
+        "type": "object"
+      },
+      "KomendlySmsRequest": {
+        "properties": {
+          "body": {
+            "maxLength": 320,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "external_id": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "External Id",
+            "type": "string"
+          },
+          "to": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "external_id",
+          "to",
+          "body"
+        ],
+        "title": "KomendlySmsRequest",
+        "type": "object"
+      },
+      "KomendlySmsResponse": {
+        "properties": {
+          "message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "title": "KomendlySmsResponse",
+        "type": "object"
+      },
+      "KomendlySuppressRequest": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Id"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "reason": {
+            "enum": [
+              "unsubscribe",
+              "complaint",
+              "bounce",
+              "customer",
+              "manual"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "KomendlySuppressRequest",
         "type": "object"
       },
       "LeadDiscoveryJobResponse": {
@@ -17516,6 +20999,45 @@
           "items"
         ],
         "title": "LiveCallsResponse",
+        "type": "object"
+      },
+      "LossRequest": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason": {
+            "maxLength": 50,
+            "minLength": 2,
+            "title": "Reason",
+            "type": "string"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "LossRequest",
         "type": "object"
       },
       "MarkConversationRead": {
@@ -28245,6 +31767,140 @@
         "title": "PurchasePhoneNumberRequest",
         "type": "object"
       },
+      "QualificationOverride": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "qualified",
+              "disqualified",
+              "needs_review"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision",
+          "reason"
+        ],
+        "title": "QualificationOverride",
+        "type": "object"
+      },
+      "QualificationResponse": {
+        "properties": {
+          "acquisition_cost_cents": {
+            "title": "Acquisition Cost Cents",
+            "type": "integer"
+          },
+          "composite_score": {
+            "title": "Composite Score",
+            "type": "number"
+          },
+          "contract_value_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Value High"
+          },
+          "contract_value_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Value Low"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision": {
+            "title": "Decision",
+            "type": "string"
+          },
+          "delivery_cost_cents": {
+            "title": "Delivery Cost Cents",
+            "type": "integer"
+          },
+          "dimensions": {
+            "additionalProperties": true,
+            "title": "Dimensions",
+            "type": "object"
+          },
+          "expected_contribution_cents": {
+            "title": "Expected Contribution Cents",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "overridden_by_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overridden By Id"
+          },
+          "override_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Override Note"
+          },
+          "reasons": {
+            "items": {},
+            "title": "Reasons",
+            "type": "array"
+          },
+          "version": {
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "win_probability": {
+            "title": "Win Probability",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "composite_score",
+          "win_probability",
+          "acquisition_cost_cents",
+          "delivery_cost_cents",
+          "expected_contribution_cents",
+          "decision",
+          "created_at"
+        ],
+        "title": "QualificationResponse",
+        "type": "object"
+      },
       "QualificationSignalDetail": {
         "description": "Detail for a single BANT qualification signal.",
         "properties": {
@@ -28414,6 +32070,22 @@
           "success"
         ],
         "title": "QualifyContactResponse",
+        "type": "object"
+      },
+      "QualifyRequest": {
+        "properties": {
+          "refresh_dossier": {
+            "default": true,
+            "title": "Refresh Dossier",
+            "type": "boolean"
+          },
+          "use_ai": {
+            "default": true,
+            "title": "Use Ai",
+            "type": "boolean"
+          }
+        },
+        "title": "QualifyRequest",
         "type": "object"
       },
       "QuietHoursMandate": {
@@ -30078,6 +33750,17 @@
         "title": "ReputationSummary",
         "type": "object"
       },
+      "ResearchRequest": {
+        "properties": {
+          "use_ai": {
+            "default": true,
+            "title": "Use Ai",
+            "type": "boolean"
+          }
+        },
+        "title": "ResearchRequest",
+        "type": "object"
+      },
       "RetryActionRequest": {
         "description": "Retry a failed action, optionally moving a booking to a new slot.",
         "properties": {
@@ -31537,6 +35220,128 @@
         "title": "RoleplayStats",
         "type": "object"
       },
+      "SalesStageRequest": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred At"
+          },
+          "opportunity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opportunity Id"
+          },
+          "stage": {
+            "enum": [
+              "positive_reply",
+              "meeting_booked",
+              "meeting_held",
+              "proposal",
+              "signed",
+              "invoiced",
+              "collected"
+            ],
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage"
+        ],
+        "title": "SalesStageRequest",
+        "type": "object"
+      },
+      "ScoringWeights": {
+        "description": "Relative weight of each qualification dimension (operator-adjustable).",
+        "properties": {
+          "authority": {
+            "default": 1.0,
+            "title": "Authority",
+            "type": "number"
+          },
+          "budget_evidence": {
+            "default": 1.2,
+            "title": "Budget Evidence",
+            "type": "number"
+          },
+          "delivery_feasibility": {
+            "default": 1.1,
+            "title": "Delivery Feasibility",
+            "type": "number"
+          },
+          "operational_complexity": {
+            "default": 1.0,
+            "title": "Operational Complexity",
+            "type": "number"
+          },
+          "procurement_friction": {
+            "default": 0.8,
+            "title": "Procurement Friction",
+            "type": "number"
+          },
+          "reachability": {
+            "default": 0.9,
+            "title": "Reachability",
+            "type": "number"
+          },
+          "tech_fit": {
+            "default": 0.6,
+            "title": "Tech Fit",
+            "type": "number"
+          },
+          "urgency": {
+            "default": 0.8,
+            "title": "Urgency",
+            "type": "number"
+          },
+          "value": {
+            "default": 1.3,
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "title": "ScoringWeights",
+        "type": "object"
+      },
       "SearchPhoneNumbersRequest": {
         "description": "Search phone numbers request.",
         "properties": {
@@ -31812,6 +35617,30 @@
           }
         },
         "title": "SegmentUpdate",
+        "type": "object"
+      },
+      "SelectUseCaseRequest": {
+        "description": "Pin ``use_case_id`` manually, or omit it to (re)run the selector.",
+        "properties": {
+          "use_ai": {
+            "default": true,
+            "title": "Use Ai",
+            "type": "boolean"
+          },
+          "use_case_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Use Case Id"
+          }
+        },
+        "title": "SelectUseCaseRequest",
         "type": "object"
       },
       "SelectWinnerRequest": {
@@ -32459,6 +36288,192 @@
         "title": "StageWorkerStatus",
         "type": "object"
       },
+      "StakeholderItem": {
+        "properties": {
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "likely_objections": {
+            "items": {},
+            "title": "Likely Objections",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "prospect_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prospect Id"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role",
+          "confidence"
+        ],
+        "title": "StakeholderItem",
+        "type": "object"
+      },
+      "StakeholderUpdate": {
+        "additionalProperties": false,
+        "description": "Operator-entered contact details. ``email: null`` unlinks the email.",
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "buyer",
+                  "champion",
+                  "user",
+                  "security",
+                  "procurement",
+                  "executive",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "title": "StakeholderUpdate",
+        "type": "object"
+      },
+      "StakeholderUpdateResponse": {
+        "properties": {
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "created_prospect": {
+            "default": false,
+            "title": "Created Prospect",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "likely_objections": {
+            "items": {},
+            "title": "Likely Objections",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "prospect_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prospect Id"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "suppressed": {
+            "default": false,
+            "title": "Suppressed",
+            "type": "boolean"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role",
+          "confidence"
+        ],
+        "title": "StakeholderUpdateResponse",
+        "type": "object"
+      },
       "StepMetrics": {
         "properties": {
           "replies": {
@@ -33045,6 +37060,64 @@
         "title": "TestVariantUpdate",
         "type": "object"
       },
+      "TimelineEvent": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "commission_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commission Id"
+          },
+          "cost_cents": {
+            "default": 0,
+            "title": "Cost Cents",
+            "type": "integer"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "event_type",
+          "occurred_at"
+        ],
+        "title": "TimelineEvent",
+        "type": "object"
+      },
       "TimelineItem": {
         "description": "A unified timeline item.",
         "properties": {
@@ -33519,6 +37592,85 @@
         "title": "UrgencyType",
         "type": "string"
       },
+      "UseCaseItem": {
+        "properties": {
+          "annual_value_high": {
+            "title": "Annual Value High",
+            "type": "number"
+          },
+          "annual_value_low": {
+            "title": "Annual Value Low",
+            "type": "number"
+          },
+          "assumptions": {
+            "items": {},
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "feasibility": {
+            "title": "Feasibility",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "personas": {
+            "items": {},
+            "title": "Personas",
+            "type": "array"
+          },
+          "problem": {
+            "title": "Problem",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "selected": {
+            "title": "Selected",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unknowns": {
+            "items": {},
+            "title": "Unknowns",
+            "type": "array"
+          },
+          "value_equation": {
+            "additionalProperties": true,
+            "title": "Value Equation",
+            "type": "object"
+          },
+          "workflows": {
+            "items": {},
+            "title": "Workflows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "title",
+          "problem",
+          "annual_value_low",
+          "annual_value_high",
+          "feasibility",
+          "score",
+          "selected"
+        ],
+        "title": "UseCaseItem",
+        "type": "object"
+      },
       "UserCreate": {
         "description": "Schema for creating a user.",
         "properties": {
@@ -33892,6 +38044,64 @@
           "qualification_rate"
         ],
         "title": "VariantAnalytics",
+        "type": "object"
+      },
+      "VerificationCheckRequest": {
+        "properties": {
+          "artifacts": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Artifacts",
+            "type": "array"
+          },
+          "category": {
+            "enum": [
+              "functional",
+              "visual",
+              "domain",
+              "security"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "item": {
+            "maxLength": 10,
+            "minLength": 1,
+            "title": "Item",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "verifier": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Verifier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "item",
+          "passed",
+          "verifier"
+        ],
+        "title": "VerificationCheckRequest",
         "type": "object"
       },
       "VerifyCalcomResponse": {
@@ -36445,6 +40655,279 @@
         "summary": "Accept Invitation",
         "tags": [
           "Invitations"
+        ]
+      }
+    },
+    "/api/v1/komendly-bridge/events": {
+      "get": {
+        "description": "Bridge events after a monotonic id cursor.",
+        "operationId": "get_events_api_v1_komendly_bridge_events_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "After",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KomendlyEventsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Events",
+        "tags": [
+          "Komendly Bridge"
+        ]
+      }
+    },
+    "/api/v1/komendly-bridge/leads": {
+      "post": {
+        "description": "Gate and queue leads for Komendly AI voice calls (idempotent on external_id).",
+        "operationId": "post_leads_api_v1_komendly_bridge_leads_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KomendlyLeadsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KomendlyLeadsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Leads",
+        "tags": [
+          "Komendly Bridge"
+        ]
+      }
+    },
+    "/api/v1/komendly-bridge/sms": {
+      "post": {
+        "description": "Text the gift link to the number the recipient asked for on the call (v1.1).",
+        "operationId": "post_sms_api_v1_komendly_bridge_sms_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KomendlySmsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KomendlySmsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KomendlySmsError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KomendlySmsError"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          }
+        },
+        "summary": "Post Sms",
+        "tags": [
+          "Komendly Bridge"
+        ]
+      }
+    },
+    "/api/v1/komendly-bridge/suppress": {
+      "post": {
+        "description": "Opt the phone out globally and stop any pending call for the external_id.",
+        "operationId": "post_suppress_api_v1_komendly_bridge_suppress_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KomendlySuppressRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KomendlyOkResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Suppress",
+        "tags": [
+          "Komendly Bridge"
         ]
       }
     },
@@ -59630,6 +64113,1765 @@
           }
         ],
         "summary": "Create Proposal",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts": {
+      "get": {
+        "operationId": "list_accounts_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "segment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 50,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Segment"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "excluded",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Excluded"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "expected_contribution",
+              "enum": [
+                "expected_contribution",
+                "composite_score",
+                "name",
+                "created_at"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnterpriseAccountListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Accounts",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/import": {
+      "post": {
+        "description": "Upsert accounts from the ``pilot_accounts.json`` shape (deduped by domain/CIK/CRD).",
+        "operationId": "import_pilot_accounts_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportAccountsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportAccountsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Import Pilot Accounts",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}": {
+      "get": {
+        "operationId": "get_account_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnterpriseAccountDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Account",
+        "tags": [
+          "Revenue Engine"
+        ]
+      },
+      "patch": {
+        "description": "Pause/resume, account kill switch, exclude/un-exclude, notes.",
+        "operationId": "update_account_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnterpriseAccountDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Account",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/commissions": {
+      "post": {
+        "description": "Queue an EZCODER demo build. Idempotent: 201 when created, 200 on replay.",
+        "operationId": "create_account_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__commissions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CommissionCreate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommissionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Create Account Commission",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/loss": {
+      "post": {
+        "description": "Mark the account lost with a reason from ``LOSS_REASONS`` (stops outreach).",
+        "operationId": "mark_account_lost_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__loss_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LossRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FunnelEventResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Mark Account Lost",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/qualification": {
+      "patch": {
+        "description": "Human override: appends a new scorecard version carrying the reason.",
+        "operationId": "override_account_qualification_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__qualification_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QualificationOverride"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualificationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Override Account Qualification",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/qualify": {
+      "post": {
+        "description": "Dossier -> use case -> scorecard -> decision (new scorecard version).",
+        "operationId": "qualify_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__qualify_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/QualifyRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualificationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Qualify",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/research": {
+      "post": {
+        "description": "(Re)build the sourced dossier (website fetched as untrusted content).",
+        "operationId": "research_account_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__research_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ResearchRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnterpriseAccountDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Research Account",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/sales-stage": {
+      "post": {
+        "description": "Human mark of a sales stage (meeting held, proposal, signed/invoiced/collected + amount).",
+        "operationId": "mark_sales_stage_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__sales_stage_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalesStageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FunnelEventResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Mark Sales Stage",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/select-use-case": {
+      "post": {
+        "description": "Pin an existing candidate (``use_case_id``) or (re)run the selector.",
+        "operationId": "select_account_use_case_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__select_use_case_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SelectUseCaseRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UseCaseItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Select Account Use Case",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/accounts/{account_id}/stakeholders/{stakeholder_id}": {
+      "patch": {
+        "description": "Set an operator-entered email (creates/links a deduped prospect) and/or role.",
+        "operationId": "patch_stakeholder_api_v1_workspaces__workspace_id__revenue_engine_enterprise_accounts__account_id__stakeholders__stakeholder_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stakeholder_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Stakeholder Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StakeholderUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StakeholderUpdateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Patch Stakeholder",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}": {
+      "get": {
+        "operationId": "get_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "commission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Commission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommissionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Demo Commission",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}/cancel": {
+      "post": {
+        "operationId": "cancel_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "commission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Commission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommissionReason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommissionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Cancel Demo Commission",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}/deploy": {
+      "post": {
+        "description": "Deploy a verified demo. Returns the access passcode once.",
+        "operationId": "deploy_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__deploy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "commission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Commission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeployResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Deploy Demo Commission",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}/outreach": {
+      "post": {
+        "description": "Draft a first-touch email for a stakeholder and park it for approval.\n\nGuard failures return ``status=\"blocked\"`` with the reason (200); unknown\ncommission/stakeholder -> 404; no verified fact to cite -> 409.",
+        "operationId": "queue_commission_outreach_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__outreach_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "commission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Commission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirstTouchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirstTouchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Queue Commission Outreach",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}/retry": {
+      "post": {
+        "description": "Queued/remediation: clear the block (and grant one more attempt if exhausted).\nRejected/cancelled: queue a fresh commission (idempotent per original, 201).",
+        "operationId": "retry_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "commission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Commission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommissionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Retry Demo Commission",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}/revoke": {
+      "post": {
+        "description": "Revoke a deployed demo and take the deployment down.",
+        "operationId": "revoke_demo_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "commission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Commission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommissionReason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommissionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Revoke Demo Commission",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}/verification": {
+      "post": {
+        "description": "Record one independent verification gate item (the worker applies the gate).",
+        "operationId": "record_verification_check_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__verification_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "commission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Commission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerificationCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommissionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Record Verification Check",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/commissions/{commission_id}/verify-hosted": {
+      "post": {
+        "description": "Pair an independent clean-browser evidence reference with a fresh anonymous check.",
+        "operationId": "verify_hosted_commission_api_v1_workspaces__workspace_id__revenue_engine_enterprise_commissions__commission_id__verify_hosted_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "commission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Commission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HostedVerificationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommissionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Verify Hosted Commission",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/discovery/run": {
+      "post": {
+        "description": "SEC EDGAR Form D full-text query -> deduped account upsert.",
+        "operationId": "run_discovery_api_v1_workspaces__workspace_id__revenue_engine_enterprise_discovery_run_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoveryRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryRunResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Run Discovery",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/funnel": {
+      "get": {
+        "description": "Attributable funnel with explicit denominators and the largest bottleneck.",
+        "operationId": "get_enterprise_funnel_api_v1_workspaces__workspace_id__revenue_engine_enterprise_funnel_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "segment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 50,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Segment"
+            }
+          },
+          {
+            "in": "query",
+            "name": "use_case",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Use Case"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cohort",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cohort"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Until"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_sample",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Min Sample",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FunnelResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Enterprise Funnel",
+        "tags": [
+          "Revenue Engine"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/revenue-engine/enterprise/settings": {
+      "get": {
+        "description": "Effective enterprise-acquisition settings (contains no secrets).",
+        "operationId": "get_enterprise_settings_api_v1_workspaces__workspace_id__revenue_engine_enterprise_settings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnterpriseSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Enterprise Settings",
+        "tags": [
+          "Revenue Engine"
+        ]
+      },
+      "patch": {
+        "description": "Partial update of caps, kill switch, allowlist, sender identity, postal address.",
+        "operationId": "patch_enterprise_settings_api_v1_workspaces__workspace_id__revenue_engine_enterprise_settings_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnterpriseSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnterpriseSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Patch Enterprise Settings",
         "tags": [
           "Revenue Engine"
         ]

@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from app.core.config import settings
+from app.services.ai.openai_credentials import is_text_ai_configured
 from app.services.scraping.ai_content_analyzer import AIContentAnalyzerService
 from app.services.scraping.lead_scorer import compute_lead_score_breakdown
 from app.services.scraping.website_scraper import WebsiteScraperError, WebsiteScraperService
@@ -70,7 +71,7 @@ async def enrich_contact_data(
 
         # Generate AI website summary if enabled
         html_content = result.get("html_content")
-        if enable_ai and settings.enable_ai_enrichment and html_content:
+        if enable_ai and settings.enable_ai_enrichment and html_content and is_text_ai_configured():
             ai_analyzer = AIContentAnalyzerService()
             website_summary = await ai_analyzer.generate_website_summary(
                 html_content=html_content,

@@ -226,10 +226,10 @@ async def llm_brief(
     offer: str | None,
 ) -> dict[str, Any] | None:
     """Structured LLM brief; None when OpenAI isn't configured."""
-    from app.services.ai.openai_credentials import create_openai_client, is_openai_configured
+    from app.services.ai.openai_credentials import create_openai_client, is_text_ai_configured
     from app.services.ai.structured_output import generate_structured
 
-    if not is_openai_configured():
+    if not is_text_ai_configured():
         return None
     apollo = _apollo(prospect)
     facts = {

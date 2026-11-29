@@ -351,6 +351,25 @@ export const queryKeys = {
       ["revenue-engine", workspaceId, "deals", normalizeQueryKeyParams(params) ?? null] as const,
     optimizations: (workspaceId: string) =>
       ["revenue-engine", workspaceId, "optimizations"] as const,
+    enterprise: {
+      all: (workspaceId: string) => ["revenue-engine", workspaceId, "enterprise"] as const,
+      settings: (workspaceId: string) =>
+        ["revenue-engine", workspaceId, "enterprise", "settings"] as const,
+      accounts: (workspaceId: string, params?: QueryKeyParams | null) =>
+        [
+          "revenue-engine",
+          workspaceId,
+          "enterprise",
+          "accounts",
+          normalizeQueryKeyParams(params) ?? null,
+        ] as const,
+      account: (workspaceId: string, accountId: string) =>
+        ["revenue-engine", workspaceId, "enterprise", "account", accountId] as const,
+      funnel: (workspaceId: string) =>
+        ["revenue-engine", workspaceId, "enterprise", "funnel"] as const,
+      commission: (workspaceId: string, commissionId: string) =>
+        ["revenue-engine", workspaceId, "enterprise", "commission", commissionId] as const,
+    },
   },
   reviews: {
     ...reviews,

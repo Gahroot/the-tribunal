@@ -19,7 +19,7 @@ from app.models.conversation import Conversation, Message
 from app.models.prompt_version import PromptVersion
 from app.services.ai.call_judge import judge_call
 from app.services.ai.model_config import DEFAULTS, Selection, log_model_usage, resolve_model
-from app.services.ai.openai_credentials import create_openai_client
+from app.services.ai.openai_credentials import create_openai_client, workspace_openai_scope
 from app.services.ai.structured_output import generate_structured
 
 MIN_SCORE = 0.8
@@ -226,16 +226,19 @@ async def replay_recent_calls(
         raise ValueError("Prompt agent not found")
     judgment = await resolve_model(db, "transcript_judgment", workspace_id, version.agent_id)
     verdicts = []
-    for index, (transcript,) in enumerate(result.all()):
-        if transcript and transcript.strip():
-            verdicts.append(
-                await _verdict(
-                    f"replay-{index + 1}",
-                    transcript,
-                    "Respect consent and objections; do not claim unverified bookings or actions.",
-                    judgment,
+    rows = result.all()
+    async with workspace_openai_scope(db, workspace_id):
+        for index, (transcript,) in enumerate(rows):
+            if transcript and transcript.strip():
+                verdicts.append(
+                    await _verdict(
+                        f"replay-{index + 1}",
+                        transcript,
+                        "Respect consent and objections; do not claim unverified bookings "
+                        "or actions.",
+                        judgment,
+                    )
                 )
-            )
     return verdicts
 
 
@@ -267,12 +270,14 @@ async def replay_weekly_sample(db: AsyncSession) -> list[SimulationVerdict]:
         try:
             async with asyncio.timeout(120):
                 judgment = await resolve_model(db, "transcript_judgment", workspace_id, agent_id)
-                verdict = await _verdict(
-                    name,
-                    transcript,
-                    "Respect consent and objections; do not claim unverified bookings or actions.",
-                    judgment,
-                )
+                async with workspace_openai_scope(db, workspace_id):
+                    verdict = await _verdict(
+                        name,
+                        transcript,
+                        "Respect consent and objections; do not claim unverified bookings "
+                        "or actions.",
+                        judgment,
+                    )
         except Exception:
             verdict = SimulationVerdict(name, False, "Replay judge error", 0.0)
         verdicts.append(verdict)

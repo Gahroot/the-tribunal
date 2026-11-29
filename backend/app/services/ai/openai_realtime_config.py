@@ -344,6 +344,16 @@ def build_server_vad_turn_detection(
     return config
 
 
+# Per-agent turn-taking without a migration: ``Agent.turn_detection_mode``
+# (String(20)) may carry a suffix. ``semantic_vad_<eagerness>`` selects semantic
+# VAD eagerness ("low" waits longer before taking the turn, so callers aren't
+# cut off). ``server_vad_patient`` keeps server VAD but waits PATIENT_IDLE_TIMEOUT_MS
+# of silence before the model nudges ("are you still there?").
+# Semantic VAD has no idle timeout in the Realtime API, so it never sends one.
+_SEMANTIC_EAGERNESS = {"low", "medium", "high", "auto"}
+PATIENT_IDLE_TIMEOUT_MS = 12000
+
+
 def build_turn_detection_config(
     *,
     mode: str | None = "server_vad",
@@ -356,13 +366,20 @@ def build_turn_detection_config(
     normalized_mode = (mode or "server_vad").strip().lower()
     if normalized_mode in {"none", "disabled", "off", "manual"}:
         return None
-    if normalized_mode == "semantic_vad":
-        return {
+    if normalized_mode == "semantic_vad" or normalized_mode.startswith("semantic_vad_"):
+        eagerness = normalized_mode.removeprefix("semantic_vad").lstrip("_")
+        semantic: SemanticVADConfig = {
             "type": "semantic_vad",
-            "eagerness": "auto",
+            "eagerness": cast(
+                Literal["low", "medium", "high", "auto"],
+                eagerness if eagerness in _SEMANTIC_EAGERNESS else "auto",
+            ),
             "create_response": True,
             "interrupt_response": True,
         }
+        return semantic
+    if normalized_mode == "server_vad_patient" and idle_timeout_ms is not None:
+        idle_timeout_ms = max(idle_timeout_ms, PATIENT_IDLE_TIMEOUT_MS)
     return build_server_vad_turn_detection(
         threshold=threshold,
         prefix_padding_ms=prefix_padding_ms,

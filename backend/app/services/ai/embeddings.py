@@ -17,8 +17,6 @@ from typing import Protocol, runtime_checkable
 
 import structlog
 
-from app.services.ai.openai_credentials import create_openai_client
-
 logger = structlog.get_logger()
 
 # OpenAI embedding model + its fixed output dimensionality. The
@@ -26,6 +24,8 @@ logger = structlog.get_logger()
 # constant and the migration/model must stay in lockstep.
 EMBEDDING_MODEL = "text-embedding-3-small"
 EMBEDDING_DIM = 1536
+
+_missing_key_logged = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,8 +64,23 @@ async def embed_texts(texts: list[str]) -> EmbeddingResult:
     if not texts:
         return EmbeddingResult(ok=True, embeddings=[])
 
+    # Embeddings are not served by the ChatGPT/Codex subscription route; they
+    # need a metered OPENAI_API_KEY (or a workspace API-key integration).
+    # Lazy: openai_credentials -> models -> caller_memory -> embeddings cycle.
+    from app.services.ai.openai_credentials import create_openai_api_key_client
+
+    client = create_openai_api_key_client()
+    if client is None:
+        global _missing_key_logged
+        if not _missing_key_logged:
+            _missing_key_logged = True
+            logger.warning(
+                "embeddings_unavailable_no_api_key",
+                hint="set OPENAI_API_KEY; the Codex subscription has no embeddings",
+            )
+        return EmbeddingResult(ok=False, error="Embeddings need an OpenAI API key.")
+
     try:
-        client = create_openai_client()
         response = await client.embeddings.create(
             model=EMBEDDING_MODEL,
             input=texts,

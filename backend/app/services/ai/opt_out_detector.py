@@ -23,9 +23,8 @@ import asyncio
 import re
 
 import structlog
-from openai import AsyncOpenAI
 
-from app.services.ai.openai_credentials import get_openai_bearer_token
+from app.services.ai.openai_credentials import create_openai_client, is_text_ai_configured
 
 logger = structlog.get_logger()
 
@@ -98,7 +97,6 @@ def has_potential_opt_out_keywords(message: str) -> bool:
 async def classify_opt_out_intent(
     message: str,
     conversation_context: list[dict[str, str]] | None = None,
-    openai_api_key: str | None = None,
 ) -> bool:
     """Use AI to determine if a message is a genuine opt-out request.
 
@@ -109,17 +107,15 @@ async def classify_opt_out_intent(
     Args:
         message: The message to classify
         conversation_context: Optional recent conversation history for context
-        openai_api_key: OpenAI API key (uses settings if not provided)
 
     Returns:
         True if the message is a genuine opt-out request, False otherwise
     """
     log = logger.bind(message_preview=message[:50] if message else "")
 
-    api_key = openai_api_key or get_openai_bearer_token()
-    if not api_key:
-        log.warning("no_openai_key_for_opt_out_classifier")
-        # Fall back to keyword-only detection if no API key
+    if not is_text_ai_configured():
+        log.warning("no_text_ai_credential_for_opt_out_classifier")
+        # Fall back to keyword-only detection if no AI credential
         return has_potential_opt_out_keywords(message)
 
     # Build the user message with context if available
@@ -137,7 +133,7 @@ async def classify_opt_out_intent(
 
 Is this a genuine opt-out request (user wants to stop receiving SMS/text messages)?"""
 
-    client = AsyncOpenAI(api_key=api_key)
+    client = create_openai_client()
 
     try:
         response = await asyncio.wait_for(

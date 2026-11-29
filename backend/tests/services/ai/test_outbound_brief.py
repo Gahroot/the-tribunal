@@ -56,7 +56,7 @@ async def test_brief_uses_scoped_contact_memory_and_public_company_only():
             db,
             workspace_id=workspace_id,
             contact_id=42,
-            xai_api_key="test-key",
+            public_research=True,
         )
     assert brief is not None
     assert len(brief.splitlines()) == 3
@@ -66,7 +66,7 @@ async def test_brief_uses_scoped_contact_memory_and_public_company_only():
     assert "workspaces" not in brief
     assert retrieve.await_args.kwargs["workspace_id"] == workspace_id
     assert retrieve.await_args.kwargs["contact_id"] == 42
-    assert search.await_args.args == ("Example Realty", "test-key")
+    assert search.await_args.args == ("Example Realty",)
     stmt = db.execute.await_args.args[0]
     assert "contacts.workspace_id" in str(stmt)
 
@@ -97,11 +97,11 @@ async def test_public_website_hook_without_company_or_agent_search_tool():
             db,
             workspace_id=uuid.uuid4(),
             contact_id=42,
-            xai_api_key="test-key",
+            public_research=True,
         )
     assert brief is not None and len(brief.splitlines()) == 3
     assert "Business expanded" in brief
-    search.assert_awaited_once_with("example.org", "test-key")
+    search.assert_awaited_once_with("example.org")
 
 
 @pytest.mark.asyncio

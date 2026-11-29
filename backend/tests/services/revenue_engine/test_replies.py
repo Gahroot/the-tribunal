@@ -69,6 +69,7 @@ def _no_llm(monkeypatch: pytest.MonkeyPatch) -> None:
     import app.services.ai.openai_credentials as creds
 
     monkeypatch.setattr(creds, "is_openai_configured", lambda: False)
+    monkeypatch.setattr(creds, "is_text_ai_configured", lambda: False)
 
 
 class FakeBooking:
@@ -491,6 +492,7 @@ async def test_llm_classification_used(monkeypatch: pytest.MonkeyPatch) -> None:
         raise AssertionError("unexpected")
 
     monkeypatch.setattr(creds, "is_openai_configured", lambda: True)
+    monkeypatch.setattr(creds, "is_text_ai_configured", lambda: True)
     monkeypatch.setattr(creds, "create_openai_client", lambda: object())
     monkeypatch.setattr(so, "generate_structured", fake_generate)
     async with AsyncSessionLocal() as db:

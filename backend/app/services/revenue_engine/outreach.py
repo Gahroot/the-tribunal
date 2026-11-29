@@ -441,10 +441,10 @@ async def llm_email(
     previous: list[dict[str, str]],
     value_proposition: str | None,
 ) -> EmailDraft | None:
-    from app.services.ai.openai_credentials import create_openai_client, is_openai_configured
+    from app.services.ai.openai_credentials import create_openai_client, is_text_ai_configured
     from app.services.ai.structured_output import generate_structured
 
-    if not is_openai_configured():
+    if not is_text_ai_configured():
         return None
     apollo = (prospect.provenance or {}).get("apollo") or {}
     facts = {

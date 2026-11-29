@@ -17,7 +17,6 @@ from app.models.opportunity import Opportunity, OpportunityActivity
 from app.models.opt_out import GlobalOptOut
 from app.models.pending_action import PendingAction
 from app.models.pipeline import Pipeline, PipelineStage
-from app.services.ai.openai_credentials import get_openai_bearer_token
 from app.services.push_notifications import push_notification_service
 from app.services.reactivation.response_classifier import classify_response
 
@@ -100,7 +99,6 @@ async def handle_campaign_reply(
     category = await classify_response(
         message.body,
         conversation_context=context,
-        openai_api_key=get_openai_bearer_token() or None,
     )
 
     now = datetime.now(UTC)

@@ -17,6 +17,7 @@ from app.models.conversation import Message
 from app.models.improvement_suggestion import ImprovementSuggestion
 from app.models.prompt_version import PromptVersion
 from app.services.ai.model_config import resolve_model
+from app.services.ai.openai_credentials import workspace_openai_scope
 from app.services.ai.prompt_improvement_service import PromptImprovementService
 from app.services.ai.prompt_scenario_suite import require_scenario_pass
 from app.workers.base import BaseWorker, WorkerRegistry
@@ -80,12 +81,13 @@ class PromptImprovementWorker(RetryableWorker, BaseWorker):
             self.logger.info("Processing auto-improvement agents", count=len(agents))
 
             for agent in agents:
-                await self.execute_with_retry(
-                    self._process_agent,
-                    db,
-                    agent,
-                    item_key=f"agent:{agent.id}",
-                )
+                async with workspace_openai_scope(db, agent.workspace_id):
+                    await self.execute_with_retry(
+                        self._process_agent,
+                        db,
+                        agent,
+                        item_key=f"agent:{agent.id}",
+                    )
 
             await db.commit()
 

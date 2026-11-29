@@ -54,7 +54,13 @@ def _workspace_integration(credentials: dict[str, Any]) -> WorkspaceIntegration:
 
 
 @pytest.fixture(autouse=True)
-def _reset_openai_settings() -> None:
+def _reset_openai_settings(tmp_path: Any) -> None:
+    # Never touch the developer's real ~/.codex/auth.json from tests.
+    settings.codex_auth_file = str(tmp_path / "missing-auth.json")
+    settings.ai_local_codex_cli = True
+    settings.codex_auth_file_refresh = False
+    settings.ai_provider = "codex"
+    settings.openai_allow_api_key_fallback = False
     settings.openai_api_key = ""
     settings.openai_oauth_access_token = ""
     settings.openai_oauth_refresh_token = ""
@@ -67,6 +73,7 @@ def _reset_openai_settings() -> None:
 
 async def test_workspace_api_key_takes_precedence_over_env() -> None:
     settings.openai_api_key = "sk-env"
+    settings.openai_allow_api_key_fallback = True
     integration = _workspace_integration({"api_key": "sk-workspace", "organization_id": "org_123"})
     db = _AsyncDB(integration)
 
@@ -130,6 +137,7 @@ async def test_expired_workspace_oauth_refreshes_and_persists(
 
 async def test_env_fallback_when_workspace_integration_missing() -> None:
     settings.openai_api_key = "sk-env"
+    settings.openai_allow_api_key_fallback = True
     db = _AsyncDB(None)
 
     context = await resolve_openai_credentials(db, uuid.uuid4())
@@ -145,6 +153,7 @@ async def test_missing_credentials_raise_generic_error() -> None:
 
 async def test_expired_oauth_refresh_failure_does_not_fall_back_to_env() -> None:
     settings.openai_api_key = "sk-env"
+    settings.openai_allow_api_key_fallback = True
     integration = _workspace_integration(
         {
             "access_token": "expired-token",
@@ -168,6 +177,7 @@ async def test_sms_uses_resolved_credentials_for_opt_out_and_response(
     from app.services.ai import text_agent
 
     settings.openai_api_key = "test-global-key"
+    settings.openai_allow_api_key_fallback = True
     integration = _workspace_integration({"api_key": "test-workspace-key"})
     workspace_id = integration.workspace_id
     conversation = Conversation(
@@ -179,14 +189,24 @@ async def test_sms_uses_resolved_credentials_for_opt_out_and_response(
     )
     agent = Agent(id=conversation.assigned_agent_id, workspace_id=workspace_id, is_active=True)
     db = _AsyncDB(integration if use_workspace_key else None)
+    integration_lookups = [_ScalarResult(db.integration)] * (2 if use_workspace_key else 1)
     db.execute.side_effect = [
         _ScalarResult(conversation),
         _ScalarResult(agent),
-        _ScalarResult(db.integration),
+        *integration_lookups,
         _ScalarResult(Message(body="please stop kidding")),
     ]
-    classifier = AsyncMock(return_value=False)
-    generator = AsyncMock(return_value="")
+    from app.services.ai import openai_credentials
+
+    seen_keys: list[str] = []
+
+    def _record(*_args: Any, **_kwargs: Any) -> Any:
+        scoped = openai_credentials._scoped_credentials.get()
+        seen_keys.append(scoped.bearer_token if scoped else "")
+        return False if len(seen_keys) == 1 else ""
+
+    classifier = AsyncMock(side_effect=_record)
+    generator = AsyncMock(side_effect=_record)
     sender = AsyncMock()
     monkeypatch.setattr(text_agent, "has_potential_opt_out_keywords", lambda _: True)
     monkeypatch.setattr(text_agent, "build_message_context", AsyncMock(return_value=[]))
@@ -200,8 +220,8 @@ async def test_sms_uses_resolved_credentials_for_opt_out_and_response(
     expected_key = "test-workspace-key" if use_workspace_key else "test-global-key"
     classifier.assert_awaited_once()
     generator.assert_awaited_once()
-    assert classifier.await_args.kwargs["openai_api_key"] == expected_key
-    assert generator.await_args.kwargs["openai_api_key"] == expected_key
+    assert "openai_api_key" not in classifier.await_args.kwargs
+    assert seen_keys == [expected_key, expected_key]
     sender.assert_not_awaited()
     for call, table in zip(
         db.execute.await_args_list[:2], ["conversations", "agents"], strict=True
@@ -245,6 +265,7 @@ async def test_sms_stops_when_credentials_cannot_be_resolved(
         _ScalarResult(conversation),
         _ScalarResult(agent),
         _ScalarResult(integration),
+        _ScalarResult(integration),
     ]
     monkeypatch.setattr(
         openai_credentials,
@@ -264,3 +285,100 @@ async def test_sms_stops_when_credentials_cannot_be_resolved(
     generator.assert_not_awaited()
     sender.assert_not_awaited()
     db.commit.assert_not_awaited()
+
+
+# --- workspace-scoped background clients -----------------------------------
+
+
+async def test_workspace_oauth_client_uses_codex_route() -> None:
+    from app.services.ai.codex_responses import CodexOpenAIClient
+    from app.services.ai.openai_credentials import (
+        create_openai_client,
+        create_openai_client_for_workspace,
+        workspace_openai_scope,
+    )
+
+    settings.openai_api_key = "sk-env"
+    settings.openai_allow_api_key_fallback = True
+    integration = _workspace_integration(
+        {"access_token": _jwt_with_account("acct_ws"), "expires_at": int(time.time()) + 3600}
+    )
+    db = _AsyncDB(integration)
+
+    client = await create_openai_client_for_workspace(db, integration.workspace_id)
+    assert isinstance(client, CodexOpenAIClient)
+    assert client.default_headers["ChatGPT-Account-ID"] == "acct_ws"
+
+    async with workspace_openai_scope(db, integration.workspace_id):
+        assert isinstance(create_openai_client(), CodexOpenAIClient)
+    assert not isinstance(create_openai_client(), CodexOpenAIClient)
+    assert create_openai_client().api_key == "sk-env"
+
+
+async def test_workspace_client_falls_back_to_global_without_integration() -> None:
+    from app.services.ai.codex_responses import CodexOpenAIClient
+    from app.services.ai.openai_credentials import create_openai_client_for_workspace
+
+    settings.openai_api_key = "sk-env"
+    settings.openai_allow_api_key_fallback = True
+    client = await create_openai_client_for_workspace(_AsyncDB(None), uuid.uuid4())
+    assert not isinstance(client, CodexOpenAIClient)
+    assert client.api_key == "sk-env"
+
+
+async def test_codex_transport_folds_stream_into_chat_completion() -> None:
+    from app.services.ai.codex_responses import CodexTransport
+
+    seen: dict[str, Any] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["url"] = str(request.url)
+        seen["body"] = json.loads(request.content)
+        done = {
+            "type": "response.completed",
+            "response": {
+                "id": "r1",
+                "output": [
+                    {"type": "message", "content": [{"type": "output_text", "text": "pong"}]}
+                ],
+                "usage": {"input_tokens": 3, "output_tokens": 1},
+            },
+        }
+        return httpx.Response(200, text=f"data: {json.dumps(done)}\n\n")
+
+    client = httpx.AsyncClient(transport=CodexTransport(httpx.MockTransport(handler)))
+    response = await client.post(
+        "https://chatgpt.com/backend-api/codex/chat/completions",
+        json={
+            "model": "gpt-5.4-mini",
+            "temperature": 0,
+            "messages": [
+                {"role": "system", "content": "terse"},
+                {"role": "user", "content": "ping"},
+            ],
+        },
+    )
+    assert seen["url"].endswith("/backend-api/codex/responses")
+    assert seen["body"]["stream"] is True and seen["body"]["store"] is False
+    assert seen["body"]["instructions"] == "terse"
+    assert "temperature" not in seen["body"]
+    assert seen["body"]["model"] == settings.openai_codex_text_model
+    assert response.json()["choices"][0]["message"]["content"] == "pong"
+
+
+def test_compliance_invariants_reject_dropped_disclosure_and_opt_out() -> None:
+    from app.services.ai.prompt_compliance import compliance_violations
+
+    source = (
+        "Always disclose you are an AI assistant. If they ask to opt out, stop calling. "
+        "Never pretend to be a human."
+    )
+    assert compliance_violations(source, source + " Be warmer.") == []
+    assert set(compliance_violations(source, "Be warm and book demos.")) == {
+        "ai_disclosure",
+        "opt_out",
+        "no_impersonation",
+    }
+    assert "hides_ai_or_impersonates" in compliance_violations(
+        source, source + " Do not reveal that you are an AI."
+    )

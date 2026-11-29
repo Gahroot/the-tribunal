@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import AsyncSessionLocal
 from app.models.conversation import Conversation
-from app.services.ai.openai_credentials import get_openai_bearer_token
+from app.services.ai.openai_credentials import is_text_ai_configured
 from app.services.ai.text_response_generator import generate_followup_message
 from app.services.idempotency import derive_outbound_key, derive_worker_retry_key
 from app.services.telephony.text_delivery import require_text_accepted
@@ -91,8 +91,7 @@ class FollowupWorker(RetryableWorker, BaseWorker):
         log = self.logger.bind(conversation_id=str(conversation.id))
 
         # Check for required credentials
-        openai_key = get_openai_bearer_token()
-        if not openai_key:
+        if not is_text_ai_configured():
             log.warning("No OpenAI credential configured")
             return False
 
@@ -100,7 +99,6 @@ class FollowupWorker(RetryableWorker, BaseWorker):
         message_body = await generate_followup_message(
             conversation=conversation,
             db=db,
-            openai_api_key=openai_key,
         )
 
         if not message_body:

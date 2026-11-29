@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.models.campaign import CampaignContact, CampaignContactStatus
+from app.models.campaign import Campaign, CampaignContact, CampaignContactStatus
 from app.services.campaigns.cadence import (
     approved_best_hour,
     contact_best_hour,
@@ -102,4 +102,31 @@ async def update_campaign_call_stats(
     if booking_outcome == "success":
         campaign.appointments_booked += 1
 
+    await _emit_komendly_outcome(db, campaign, campaign_contact, call_outcome, message_status)
+
     await db.commit()
+
+
+async def _emit_komendly_outcome(
+    db: AsyncSession,
+    campaign: Campaign,
+    campaign_contact: CampaignContact,
+    call_outcome: str | None,
+    message_status: str,
+) -> None:
+    """Komendly campaigns only: emit the bridge event and feed the breaker."""
+    from app.services.komendly import bridge as komendly_bridge
+
+    if not komendly_bridge.is_komendly_workspace(campaign.workspace_id):
+        return
+    answered = call_outcome is None and message_status == "completed"
+    event_type = komendly_bridge.outcome_event_type(call_outcome, answered)
+    await komendly_bridge.record_call_event(
+        db, campaign, campaign_contact, event_type, detail=call_outcome
+    )
+    if event_type == "failed":
+        await komendly_bridge.record_call_failure(
+            db, campaign.workspace_id, f"call_failed:{call_outcome}"
+        )
+    else:
+        komendly_bridge.record_call_success(campaign.workspace_id)

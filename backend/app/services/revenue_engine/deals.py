@@ -372,10 +372,10 @@ def heuristic_next_action(state: DealState) -> NextActionDraft:
 
 
 async def _llm_next_action(state: DealState) -> NextActionDraft | None:
-    from app.services.ai.openai_credentials import create_openai_client, is_openai_configured
+    from app.services.ai.openai_credentials import create_openai_client, is_text_ai_configured
     from app.services.ai.structured_output import generate_structured
 
-    if not is_openai_configured():
+    if not is_text_ai_configured():
         return None
     opp = state.opportunity
     payload = {
@@ -715,10 +715,10 @@ async def _llm_proposal(
     offer: Any | None,
     icp: IdealCustomerProfile | None,
 ) -> dict[str, Any] | None:
-    from app.services.ai.openai_credentials import create_openai_client, is_openai_configured
+    from app.services.ai.openai_credentials import create_openai_client, is_text_ai_configured
     from app.services.ai.structured_output import generate_structured
 
-    if not is_openai_configured():
+    if not is_text_ai_configured():
         return None
     context = {
         "deal": {"name": opp.name, "description": opp.description, "currency": opp.currency},

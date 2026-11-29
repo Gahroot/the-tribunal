@@ -64,6 +64,31 @@ class TransferCallArguments(ToolArguments):
     )
 
 
+class RecordGiftInterestArguments(ToolArguments):
+    outcome: Literal[
+        "gift_yes",
+        "info_requested",
+        "not_interested",
+        "callback_requested",
+        "opt_out",
+        "human_handoff",
+        "voicemail_left",
+    ] = Field(description="What the business decided on this call.")
+    email: str | None = Field(
+        default=None,
+        description="Email the person confirmed or gave for the free ads/info link.",
+    )
+    delivery: Literal["sms", "email"] | None = Field(
+        default=None,
+        description="How they want the link: sms (text, preferred) or email.",
+    )
+    sms_phone: str | None = Field(
+        default=None,
+        description="Cell number they asked us to text the link to (read back first).",
+    )
+    notes: str | None = Field(default=None, description="One short factual note about the call.")
+
+
 class SearchKnowledgeArguments(ToolArguments):
     query: str = Field(
         description=(
@@ -490,6 +515,22 @@ _DEFINITIONS = (
         ),
         arguments=TransferCallArguments,
         channels=frozenset(("voice",)),
+    ),
+    ToolDefinition(
+        name="record_gift_interest",
+        description=(
+            "Record the outcome of this Komendly free-ads call. Call it exactly once "
+            "before ending every call. Use gift_yes when they want the free ads, "
+            "info_requested when they want more info, not_interested, "
+            "callback_requested, opt_out on any 'don't call'/'remove me' (this stops all "
+            "further calls), or human_handoff when they ask for a person. Pass the "
+            "email they confirmed or gave for gift_yes/info_requested, plus delivery "
+            "(sms or email) and, for sms, the sms_phone they confirmed."
+        ),
+        arguments=RecordGiftInterestArguments,
+        channels=frozenset(("voice",)),
+        # Outcome capture + opt-out: approval would stall or drop a compliance request.
+        gate_exempt=True,
     ),
     ToolDefinition(
         name="search_knowledge",

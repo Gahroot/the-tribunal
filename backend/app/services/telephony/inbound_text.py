@@ -183,6 +183,11 @@ async def run_inbound_text_side_effects(
     from app.services.message_tests.reply_attribution import attribute_message_test_reply
 
     await attribute_message_test_reply(db, message, event.workspace_id, log)
+    if event.channel == MessageChannel.SMS:
+        # Komendly-only: STOP after a requested gift text -> bridge opt_out event.
+        from app.services.komendly.bridge import handle_inbound_stop
+
+        await handle_inbound_stop(db, event.workspace_id, event.from_number, event.body)
     conversation = await _load_conversation(db, message.conversation_id)
     if conversation is not None:
         from app.services.calendar.confirmation_reply import handle_confirmation_reply

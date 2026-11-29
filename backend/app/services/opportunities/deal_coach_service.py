@@ -728,10 +728,10 @@ class DealCoachService:
         """Call the LLM for narrative synthesis; malformed output fails loudly."""
         from app.services.ai.openai_credentials import (
             create_openai_client,
-            is_openai_configured,
+            is_text_ai_configured,
         )
 
-        if not is_openai_configured():
+        if not is_text_ai_configured():
             return None
 
         payload = {

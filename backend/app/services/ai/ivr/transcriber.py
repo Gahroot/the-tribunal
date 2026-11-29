@@ -5,7 +5,7 @@ import wave
 
 import structlog
 
-from app.services.ai.openai_credentials import create_openai_client
+from app.services.ai.openai_credentials import create_openai_api_key_client
 from app.services.audio.codec import mulaw_to_pcm
 
 logger = structlog.get_logger()
@@ -45,8 +45,14 @@ class WhisperTranscriber:
     """
 
     def __init__(self) -> None:
-        self._client = create_openai_client()
+        # Audio is not served by the Codex subscription route; API key only.
+        self._client = create_openai_api_key_client()
         self._log = logger.bind(service="whisper_transcriber")
+        if self._client is None:
+            self._log.warning(
+                "whisper_transcription_unavailable_no_api_key",
+                hint="set OPENAI_API_KEY; the Codex subscription has no audio",
+            )
 
     async def transcribe(self, mulaw_audio: bytes) -> str:
         """Transcribe mu-law audio using Whisper API.
@@ -57,6 +63,9 @@ class WhisperTranscriber:
         Returns:
             Transcript text, or empty string on failure or too-short audio
         """
+        if self._client is None:
+            return ""
+
         if len(mulaw_audio) < MIN_AUDIO_BYTES:
             self._log.debug(
                 "audio_too_short_for_transcription",

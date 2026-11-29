@@ -113,3 +113,26 @@ def test_build_session_config_omits_reasoning_for_non_reasoning_model() -> None:
         reasoning_effort="high",
     )
     assert "reasoning" not in session
+
+
+def test_semantic_vad_eagerness_suffix_and_default() -> None:
+    from app.services.ai.openai_realtime_config import build_turn_detection_config
+
+    low = build_turn_detection_config(mode="semantic_vad_low", idle_timeout_ms=6000)
+    assert low == {
+        "type": "semantic_vad",
+        "eagerness": "low",
+        "create_response": True,
+        "interrupt_response": True,
+    }
+    assert build_turn_detection_config(mode="semantic_vad")["eagerness"] == "auto"  # type: ignore[index,typeddict-item]
+    assert build_turn_detection_config(mode="semantic_vad_bogus")["eagerness"] == "auto"  # type: ignore[index,typeddict-item]
+
+
+def test_server_vad_patient_raises_idle_timeout_only_for_that_mode() -> None:
+    from app.services.ai.openai_realtime_config import build_turn_detection_config
+
+    patient = build_turn_detection_config(mode="server_vad_patient", idle_timeout_ms=6000)
+    default = build_turn_detection_config(mode="server_vad", idle_timeout_ms=6000)
+    assert patient["idle_timeout_ms"] == 12000  # type: ignore[index,typeddict-item]
+    assert default["idle_timeout_ms"] == 6000  # type: ignore[index,typeddict-item]

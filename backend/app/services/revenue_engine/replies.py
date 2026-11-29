@@ -335,6 +335,13 @@ async def ingest_inbound_email(
     to = _as_list(data.get("to")) + _as_list(data.get("received_for"))
     sender = bare_email(str(data.get("from") or ""))
     enrollment, prospect, matched_by = await _match_recipient(db, to=to, sender=sender)
+    from app.services.revenue_engine.enterprise import replies as ea_replies
+
+    ea_match = await ea_replies.match_reply(db, to=to, sender=sender)
+    if ea_match is not None and (prospect is None or ea_match.matched_by == "ea_token"):
+        enrollment, prospect, matched_by = None, ea_match.prospect, ea_match.matched_by
+    else:
+        ea_match = None
     if prospect is None:
         log.info("revenue_reply_unmatched", reason=matched_by, email_id=email_id)
         return InboundResult("ignored", matched_by)
@@ -371,12 +378,17 @@ async def ingest_inbound_email(
             "enrollment_id": str(enrollment.id) if enrollment else None,
             "matched_by": matched_by,
             "processed": False,
+            **(ea_replies.reply_payload(ea_match) if ea_match else {}),
         },
         occurred_at=now,
     )
     mark_replied(prospect, enrollment, now=now)
     if enrollment is not None:
         await _cancel_pending_followups(db, workspace_id, enrollment.id)
+    if ea_match is not None:
+        await ea_replies.stop_account_outreach(
+            db, workspace_id, ea_match.stakeholder.account_id, reason="account_replied"
+        )
     await db.flush()
     log.info(
         "revenue_reply_recorded",
@@ -445,6 +457,9 @@ async def handle_engine_bounce(
             if len(rows) == 1:
                 prospect = rows[0]
                 break
+    from app.services.revenue_engine.enterprise.replies import match_bounced_prospect
+
+    prospect = prospect or await match_bounced_prospect(db, provider_message_id, recipients)
     if prospect is None or not prospect.email:
         return None
     if enrollment is None:
@@ -778,9 +793,9 @@ async def classify_reply(
     prospect_context: dict[str, Any] | None = None,
 ) -> tuple[ReplyClassification, str]:
     """Classify via LLM when configured, else heuristic. Returns (result, model)."""
-    from app.services.ai.openai_credentials import create_openai_client, is_openai_configured
+    from app.services.ai.openai_credentials import create_openai_client, is_text_ai_configured
 
-    if is_openai_configured():
+    if is_text_ai_configured():
         from app.services.ai.structured_output import generate_structured
 
         try:
@@ -1106,9 +1121,9 @@ async def draft_answer(
         "used_research": bool(research.get("summary")),
         "value_proposition": bool(value_prop),
     }
-    from app.services.ai.openai_credentials import create_openai_client, is_openai_configured
+    from app.services.ai.openai_credentials import create_openai_client, is_text_ai_configured
 
-    if is_openai_configured():
+    if is_text_ai_configured():
         from app.services.ai.structured_output import generate_structured
 
         try:
@@ -1286,6 +1301,11 @@ async def process_reply_event(  # noqa: PLR0912, PLR0915
     if engine is None:
         workspace = await db.get(Workspace, event.workspace_id)
         engine = load_settings(workspace.settings if workspace else None)
+    if payload.get("ea_account_id"):
+        from app.services.revenue_engine.enterprise.replies import process_enterprise_reply
+
+        outcome: ProcessOutcome = await process_enterprise_reply(db, event, prospect, engine=engine)
+        return outcome
     enrollment: OutboundSequenceEnrollment | None = None
     if payload.get("enrollment_id"):
         enrollment = await db.get(

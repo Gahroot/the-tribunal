@@ -7,10 +7,9 @@ for interactive lead magnets.
 from typing import Any, Literal
 
 import structlog
-from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 
-from app.services.ai.openai_credentials import get_openai_bearer_token
+from app.services.ai.openai_credentials import create_openai_client, is_text_ai_configured
 from app.services.ai.structured_output import generate_structured
 
 logger = structlog.get_logger()
@@ -140,7 +139,6 @@ async def generate_quiz_content(
     target_audience: str,
     goal: str,
     num_questions: int = 5,
-    openai_api_key: str | None = None,
 ) -> dict[str, Any]:
     """Generate quiz questions and scoring configuration.
 
@@ -149,17 +147,15 @@ async def generate_quiz_content(
         target_audience: Who will take the quiz
         goal: What to qualify for (e.g., "marketing agency services")
         num_questions: Number of questions to generate (5-7 recommended)
-        openai_api_key: Optional API key (uses settings if not provided)
 
     Returns:
         Generated quiz content with questions, options, scoring, and results
     """
     log = logger.bind(topic=topic, num_questions=num_questions)
 
-    api_key = openai_api_key or get_openai_bearer_token()
-    if not api_key:
-        log.error("no_openai_api_key")
-        return {"success": False, "error": "OpenAI API key not configured"}
+    if not is_text_ai_configured():
+        log.error("no_text_ai_credential")
+        return {"success": False, "error": "AI credential not configured"}
 
     user_prompt = f"""Generate a qualification quiz for:
 
@@ -227,7 +223,7 @@ Return JSON with this exact structure:
 Question types can be: single_choice, multiple_choice, scale (1-10)
 For scale type, score = selected value * weight (include "weight" field)"""
 
-    client = AsyncOpenAI(api_key=api_key)
+    client = create_openai_client()
 
     generated = await generate_structured(
         client=client,
@@ -250,7 +246,6 @@ async def generate_calculator_content(
     industry: str,
     target_audience: str,
     value_proposition: str,
-    openai_api_key: str | None = None,
 ) -> dict[str, Any]:
     """Generate calculator fields and formula configuration.
 
@@ -259,17 +254,15 @@ async def generate_calculator_content(
         industry: Industry context
         target_audience: Who will use the calculator
         value_proposition: What value you're trying to demonstrate
-        openai_api_key: Optional API key (uses settings if not provided)
 
     Returns:
         Generated calculator content with fields, formulas, and output config
     """
     log = logger.bind(calculator_type=calculator_type, industry=industry)
 
-    api_key = openai_api_key or get_openai_bearer_token()
-    if not api_key:
-        log.error("no_openai_api_key")
-        return {"success": False, "error": "OpenAI API key not configured"}
+    if not is_text_ai_configured():
+        log.error("no_text_ai_credential")
+        return {"success": False, "error": "AI credential not configured"}
 
     user_prompt = f"""Generate a {calculator_type} calculator for:
 
@@ -349,7 +342,7 @@ Return JSON with this exact structure:
 Input types: number, currency, percentage, select
 Output formats: currency, percentage, number, text"""
 
-    client = AsyncOpenAI(api_key=api_key)
+    client = create_openai_client()
 
     generated = await generate_structured(
         client=client,

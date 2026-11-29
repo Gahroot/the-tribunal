@@ -10,6 +10,7 @@ from datetime import UTC, date, datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import AsyncSessionLocal
+from app.services.ai.openai_credentials import workspace_openai_scope
 from app.services.ai.outbound_improvement_suggestion_service import (
     OutboundImprovementSuggestionService,
     PeriodName,
@@ -76,7 +77,8 @@ class OutboundImprovementSuggestionWorker(RetryableWorker, BaseWorker):
     ) -> None:
         """Generate suggestions for a single workspace and commit on success."""
         service = OutboundImprovementSuggestionService()
-        actions = await service.generate_for_workspace_period(db, workspace_id, period, today)
+        async with workspace_openai_scope(db, workspace_id):
+            actions = await service.generate_for_workspace_period(db, workspace_id, period, today)
         await db.commit()
         self.logger.info(
             "Outbound improvement workspace processed",

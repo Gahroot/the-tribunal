@@ -56,7 +56,13 @@ def test_gate_exemptions_are_explicit_and_channel_scoped():
     assert (
         VOICE_EXEMPT
         == gate_exempt_tools("voice")
-        == {"search_knowledge", "lookup_caller_record", "take_message", "check_payment_status"}
+        == {
+            "search_knowledge",
+            "lookup_caller_record",
+            "take_message",
+            "check_payment_status",
+            "record_gift_interest",
+        }
     )
     assert not gate_exempt_tools("crm")
     for name in ("book_appointment", "check_availability", "collect_payment", "transfer_call"):

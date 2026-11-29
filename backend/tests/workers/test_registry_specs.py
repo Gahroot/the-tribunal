@@ -53,6 +53,7 @@ def test_worker_specs_preserve_existing_startup_order() -> None:
         "revenue_reply_worker",
         "revenue_deal_worker",
         "revenue_optimization_worker",
+        "enterprise_commission_worker",
     ]
     assert [spec.registry for spec in WORKER_SPECS] == ALL_REGISTRIES
 

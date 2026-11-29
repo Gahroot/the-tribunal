@@ -19,7 +19,12 @@ from app.models.call_outcome import CallOutcome, OutcomeType
 from app.models.improvement_suggestion import ImprovementSuggestion
 from app.models.prompt_version import PromptVersion
 from app.services.ai.model_config import DEFAULTS, Selection, resolve_model
-from app.services.ai.openai_credentials import create_openai_client
+from app.services.ai.openai_credentials import (
+    create_openai_client,
+    has_workspace_openai_scope,
+    workspace_openai_scope,
+)
+from app.services.ai.prompt_compliance import compliance_violations
 from app.services.ai.prompt_version_service import PromptVersionService
 from app.services.ai.structured_output import generate_structured
 
@@ -80,6 +85,8 @@ class PromptImprovementService:
 
     def _get_client(self) -> AsyncOpenAI:
         """Get or create the OpenAI client."""
+        if has_workspace_openai_scope():
+            return create_openai_client()
         if self._client is None:
             self._client = create_openai_client()
         return self._client
@@ -209,8 +216,18 @@ class PromptImprovementService:
             variation = await self._generate_single_variation(
                 version, analysis, mutation_type, selection=selection
             )
-            if variation:
-                variations.append(variation)
+            if not variation:
+                continue
+            violations = compliance_violations(version.system_prompt, variation.prompt)
+            if violations:
+                logger.warning(
+                    "prompt_variation_rejected_compliance",
+                    agent_id=str(version.agent_id),
+                    mutation_type=mutation_type,
+                    violations=violations,
+                )
+                continue
+            variations.append(variation)
 
         return variations
 
@@ -349,6 +366,19 @@ Return JSON with:
         if suggestion.status != "pending":
             raise ValueError(f"Suggestion is {suggestion.status}, not pending")
 
+        # Auto-generated prompts may never drop AI disclosure, opt-out handling or
+        # no-impersonation rules without a human explicitly approving them.
+        if user_id is None:
+            source_id = getattr(suggestion, "source_version_id", None)
+            source = await db.get(PromptVersion, source_id) if source_id else None
+            violations = compliance_violations(
+                source.system_prompt if source else "", suggestion.suggested_prompt
+            )
+            if violations:
+                raise ValueError(
+                    "Suggestion drops required compliance instructions: " + ", ".join(violations)
+                )
+
         # System approvals must pass the caller suite before any new version is created.
         # A human approval is an explicit decision, not an automatic promotion.
         if activate and user_id is None:
@@ -361,18 +391,21 @@ Return JSON with:
             )
             if workspace_id is None:
                 raise ValueError("Suggestion agent not found")
-            await require_scenario_pass(
-                SimpleNamespace(
-                    system_prompt=suggestion.suggested_prompt,
-                    initial_greeting=suggestion.suggested_greeting,
-                ),
-                simulation=await resolve_model(
-                    db, "prompt_improvement", workspace_id, suggestion.agent_id
-                ),
-                judgment=await resolve_model(
-                    db, "transcript_judgment", workspace_id, suggestion.agent_id
-                ),
+            simulation = await resolve_model(
+                db, "prompt_improvement", workspace_id, suggestion.agent_id
             )
+            judgment = await resolve_model(
+                db, "transcript_judgment", workspace_id, suggestion.agent_id
+            )
+            async with workspace_openai_scope(db, workspace_id):
+                await require_scenario_pass(
+                    SimpleNamespace(
+                        system_prompt=suggestion.suggested_prompt,
+                        initial_greeting=suggestion.suggested_greeting,
+                    ),
+                    simulation=simulation,
+                    judgment=judgment,
+                )
 
         # Create new prompt version
         new_version = await self._prompt_service.create_version(
